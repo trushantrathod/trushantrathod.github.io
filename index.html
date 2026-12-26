@@ -1,1347 +1,1876 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en" data-theme="dark">
-
-<head>
-    <meta charset="utf-8">
-
-    <meta name="viewport"
-        content="width=device-width, initial-scale=1, viewport-fit=cover">
-
-    <meta name="description"
-        content="Trushant Rathod — computer engineering graduate building full-stack applications, AI-powered products and reliable software.">
-
-    <meta name="theme-color" content="#090c12">
-
-    <meta property="og:title"
-        content="Trushant Rathod — Software Engineer">
-
-    <meta property="og:description"
-        content="Selected work in full-stack engineering, applied AI and decentralized systems.">
-
-    <title>Trushant Rathod — Software Engineer</title>
-
-    <link rel="icon" type="image/png" href="./assets/tr-favicon.png">
-
-
-    <link rel="alternate icon" type="image/x-icon"
-        href="assets/tr-favicon.ico ">
-
-    <link rel="stylesheet" href="styles.css">
-
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="Trushant Rathod, a software engineer in Mumbai. Explore his full-stack applications, machine learning research and competitive programming profiles."
+    />
+    <meta name="theme-color" content="#09091a" />
+    <meta property="og:title" content="Trushant Rathod · Software Engineer" />
+    <meta property="og:description" content="Applied AI, creator analytics and certificate verification." />
+    <meta property="og:type" content="website" />
+    <title>Trushant Rathod · Software Engineer</title>
+    <link rel="icon" href="assets/tr-favicon.ico" sizes="16x16 32x32 48x48 64x64 128x128 256x256" />
+    <link rel="icon" href="assets/tr-favicon.svg" type="image/svg+xml" sizes="any" />
+    <link rel="apple-touch-icon" href="assets/touch-icon.png" />
+    <link rel="preload" href="assets/fonts/jersey-10.woff2" as="font" crossorigin type="font/woff2" />
+    <link rel="preload" href="assets/fonts/space-grotesk.woff2" as="font" crossorigin type="font/woff2" />
+    <script>
+      // Resolve the palette before the browser chooses the large background.
+      (function () {
+        const root = document.documentElement;
+        let theme = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+        try {
+          const override = localStorage.getItem("orbit-theme");
+          if (["dark", "light"].includes(override)) theme = override;
+        } catch {}
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) root.dataset.motion = "off";
+        root.dataset.theme = theme;
+        const image = document.createElement("link");
+        image.rel = "preload";
+        image.as = "image";
+        image.href = theme === "light" ? "assets/art/orbit-day.webp" : "assets/art/orbit-night.webp";
+        document.head.append(image);
+      })();
+    </script>
+    <link rel="stylesheet" href="styles.css" />
     <script src="script.js" defer></script>
+  </head>
+  <body>
+    <svg aria-hidden="true" class="symbols" width="0" height="0" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <!-- The helmet is shared with the favicon. Each visitor has a different prop. -->
+        <symbol id="i-gold" viewBox="0 0 12 14">
+          <path fill="#873710" d="M3 0h6v1h2v2h1v8h-1v2H9v1H3v-1H1v-2H0V3h1V1h2z" />
+          <path fill="#f88d14" d="M3 1h6v1h1v2h1v6h-1v2H8v1H3v-1H2v-2H1V4h1V2h1Z" />
+          <path fill="#ffe154" d="M3 1h5v1h1v2h1v5H9v2H8v1H3v-1H2V9H1V4h1V2h1z" />
+          <path fill="#ffac0e" d="M4 3h3v1h1v6H4V9H3V4h1z" />
+          <path fill="#fffaad" d="M3 1h4v1H3v1H2V2h1zm1 3h2v5H4z" />
+        </symbol>
+        <symbol id="i-prize" viewBox="0 0 24 23">
+          <path fill="#782d20" d="M4 1h16v2h4v7h-2v2h-4v2h-3v3h2v2h3v4H4v-4h3v-2h2v-3H6v-2H2v-2H0V3h4z" />
+          <path fill="#ffce39" d="M5 2h14v2h4v5h-2v2h-4v1h-2v1h-2v5h3v2H8v-2h3v-5H9v-1H7v-1H3V9H1V4h4z" />
+          <path fill="#a35c27" d="M2 5h3v4H3V8H2zm17 0h3v3h-1v1h-2zM6 20h12v2H6z" />
+          <path fill="#ff900a" d="M15 3h3v6h-2v2h-2v1h-4v-1h3V9h2z" />
+          <path fill="#fff4ac" d="M5 2h12v1H5zm2 2h2v5H7zM9 18h6v1H9z" />
+        </symbol>
+        <symbol id="i-boots" viewBox="0 0 22 13">
+          <path fill="#17112f" d="M4 0h14v4h2v5h2v4h-9V9h-4v4H0V9h2V4h2z" />
+          <path fill="var(--jacket,#8266ee)" d="M5 1h12v3h2v4h-3v3h-2V8H8v3H6V8H3V4h2z" />
+          <path fill="#fcf8ff" d="M7 2h8v3H7zM2 10h5v1H2zm13 0h5v1h-5z" />
+          <path fill="#5be7ff" d="M9 4h4v2H9z" />
+        </symbol>
+        <symbol id="i-coding-bot" viewBox="0 0 42 36">
+          <use href="#i-boots" x="9" y="22" width="22" height="13" />
+          <g class="peek">
+            <use href="#i-helm" x="10" y="5" width="20" height="18" />
+            <path fill="#2d1740" d="M8 14V8h3V5h3V3h12v2h3v3h3v6h2v7h-6v-9h2V9h-3V7H13v2h-3v3h2v9H6v-7z" />
+            <path
+              fill="#ff9f2d"
+              d="M9 13V8h2V6h3V4h12v2h3v2h2v5h-1V9h-2V7h-2V6H14v1h-2v2h-2v4zm-2 1h4v6H7zm22 0h4v6h-4z"
+            />
+            <path fill="#fff498" d="M8 14h2v2H8zm22 0h2v2h-2zM16 4h8v1h-8z" />
+          </g>
+          <path fill="#17112f" d="M10 23h21l-2 9h3v3H7v-3h5z" />
+          <path fill="#cfd3ff" d="M11 24h19l-2 8H13zM8 33h23v1H8z" />
+          <path fill="#655db2" d="M13 25h16l-2 6H14z" />
+          <path fill="#ffe074" d="M19 26h3v1h1v2h-1v1h-3v-1h-1v-2h1z" />
+          <path class="screen-light" fill="#79fff3" d="M4 22h2v2H4zm-2 4h4v1H2zm32-3h3v1h-3z" />
+        </symbol>
+        <symbol id="i-flag-bot" viewBox="0 0 42 36">
+          <g class="flag-arm">
+            <path fill="#17112f" d="M25 2h3v1h12v10h-5v-1h-7v17h-3z" />
+            <path fill="#eafaff" d="M26 3h1v24h-1z" />
+            <path fill="#4493fc" d="M28 4h11v8h-3v-1h-8z" />
+            <path fill="#acddff" d="M28 4h10v1H28zM29 8h2v2h-2zm3-2h2v4h-2zm3 1h2v3h-2z" />
+            <path fill="#66559e" d="M21 20h6v5h-6z" />
+            <path fill="#f4efff" d="M24 21h4v3h-4z" />
+          </g>
+          <use href="#i-boots" x="4" y="22" width="22" height="13" style="--jacket: #6ba8ff" />
+          <g class="peek"><use href="#i-helm" x="5" y="5" width="20" height="18" /></g>
+          <path fill="#2367b1" d="M8 22h15v3H10v2H4v2H1v-3h3v-2h4z" />
+          <path fill="#5ac4ff" d="M8 22h15v1H8zm-4 2h5v1H4z" />
+        </symbol>
+        <symbol id="i-chef-bot" viewBox="0 0 44 36">
+          <use href="#i-boots" x="3" y="22" width="22" height="13" style="--jacket: #f8f1d6" />
+          <g class="peek">
+            <use href="#i-helm" x="4" y="6" width="20" height="18" />
+            <path fill="#211538" d="M6 13V9H3V4h2V2h5V0h8v2h5v2h2v5h-3v4z" />
+            <path fill="#fbfaff" d="M7 12V8H4V4h2V3h5V1h6v2h5v1h2v4h-3v4z" />
+            <path fill="#d7ceef" d="M8 10h13v2H8zm10-4h2v4h-2zM8 5h2v3H8z" />
+          </g>
+          <path fill="#c5354d" d="M8 23h12v2h-8v2H9v-2H8zm0 3h2v3H7z" />
+          <g class="pan">
+            <path fill="#160c2a" d="M20 25h7v1h15v3h-3v2H30v-2h-3v-1h-7z" />
+            <path fill="#756486" d="M21 26h6v1h-6zm7 1h13v1H28zm3 1h7v2h-7z" />
+          </g>
+          <g class="pancake">
+            <path fill="#ac4826" d="M29 22h11v1h1v2H29v-1h-1v-1h1z" />
+            <path fill="#ffb844" d="M30 21h9v1h1v1H29v-1h1z" />
+            <path fill="#fff6a3" d="M33 20h3v2h-3z" />
+          </g>
+        </symbol>
+        <symbol id="i-reader" viewBox="0 0 44 40">
+          <use href="#i-boots" x="10" y="26" width="22" height="13" />
+          <g class="peek">
+            <use href="#i-helm" x="11" y="9" width="20" height="18" />
+            <path fill="#170c33" d="M4 6h5V4h6V2h5V1h3v1h4v2h6v2h6v4h-5v2h-4v4H12v-4H9v-2H4z" />
+            <path fill="#7a58d7" d="M6 7h5V5h5V3h10v2h6v2h5v1h-6v2h-6v2h-8v-2h-6V8H6z" />
+            <path fill="#ac96fc" d="M6 7h5V5h5V3h10v1h-9v2h-5v2H6z" />
+            <path fill="#ffd659" d="M20 6h4v1h7v1h4v10h-1V9h-4V8H20zM33 17h3v4h-3z" />
+          </g>
+          <g class="pages">
+            <path fill="#211543" d="M4 24h5v-2h8v2h3v1h2v-1h3v-2h8v2h5v12H26v2h-9v-2H4z" />
+            <path fill="#3f8dd6" d="M5 26h13v1h6v-1h13v9H24v2h-6v-2H5z" />
+            <path fill="#f9f2ff" d="M9 23h7v2h3v2h1v8h-2v-1h-3v-1H9zm24 0h-7v2h-3v2h-1v8h2v-1h3v-1h6z" />
+            <path fill="#9687bf" d="M10 26h6v1h-6zm0 3h7v1h-7zm16-3h6v1h-6zm-1 3h7v1h-7z" />
+            <path fill="#69f1cb" d="M6 29h3v4H6zm27 0h3v4h-3z" />
+          </g>
+        </symbol>
+        <symbol id="i-sun" viewBox="0 0 24 24">
+          <g
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path
+              d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"
+            />
+          </g>
+        </symbol>
+        <symbol id="i-moon" viewBox="0 0 24 24">
+          <path
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401"
+          />
+        </symbol>
+        <symbol id="i-map-pin" viewBox="0 0 24 24">
+          <g
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+          >
+            <path
+              d="M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"
+            />
+            <circle cx="12" cy="10" r="3" />
+          </g>
+        </symbol>
+        <symbol id="i-link" viewBox="0 0 24 24">
+          <path
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="m11 6l1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13m-5 5l-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11m3 4l6-6"
+          />
+        </symbol>
+        <symbol id="i-graduation-cap" viewBox="0 0 24 24">
+          <g
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+          >
+            <path
+              d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0zM22 10v6"
+            />
+            <path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5" />
+          </g>
+        </symbol>
+        <symbol id="i-file-text" viewBox="0 0 24 24">
+          <g
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+          >
+            <path
+              d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"
+            />
+            <path d="M14 2v5a1 1 0 0 0 1 1h5M10 9H8m8 4H8m8 4H8" />
+          </g>
+        </symbol>
+        <symbol id="i-briefcase" viewBox="0 0 24 24">
+          <g
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+          >
+            <path d="M16 20V4a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+            <rect width="20" height="14" x="2" y="6" rx="2" />
+          </g>
+        </symbol>
 
-    <noscript>
-        <style>
-            .menu-toggle,
-            .copy-button {
-                display: none !important;
-            }
+        <symbol id="i-book-open" viewBox="0 0 24 24">
+          <path
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+            d="M12 5v16m8.001-2A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2a5 5 0 0 1 4-2z"
+          />
+        </symbol>
+        <symbol id="i-globe" viewBox="0 0 24 24">
+          <g
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+          >
+            <circle cx="12" cy="12" r="10" />
+            <path d="M12 2a14.5 14.5 0 0 0 0 20a14.5 14.5 0 0 0 0-20M2 12h20" />
+          </g>
+        </symbol>
+        <symbol id="i-award" viewBox="0 0 24 24">
+          <g
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+          >
+            <path
+              d="m15.477 12.89l1.515 8.526a.5.5 0 0 1-.81.47l-3.58-2.687a1 1 0 0 0-1.197 0l-3.586 2.686a.5.5 0 0 1-.81-.469l1.514-8.526"
+            />
+            <circle cx="12" cy="8" r="6" />
+          </g>
+        </symbol>
+        <symbol id="i-shield-check" viewBox="0 0 24 24">
+          <g
+            fill="none"
+            stroke="currentColor"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            stroke-width="2"
+          >
+            <path
+              d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
+            />
+            <path d="m9 12l2 2l4-4" />
+          </g>
+        </symbol>
 
-            @media (max-width: 760px) {
-                .site-header {
-                    position: relative;
-                }
+        <symbol id="i-p-mail" viewBox="0 0 24 24">
+          <path
+            fill="currentColor"
+            d="M6 8h2v2H6zm2 2h2v2H8zm10-2h-2v2h2zm-2 2h-2v2h2zm-6 2h4v2h-4zM2 6h2v12H2zm18 0h2v12h-2zM4 4h16v2H4zm0 14h16v2H4z"
+          />
+        </symbol>
+        <symbol id="i-p-folder" viewBox="0 0 24 24">
+          <path fill="currentColor" d="M4 4h6v2H4zm0 14h16v2H4zM20 8h2v10h-2zM2 6h2v12H2zm8 0h10v2H10z" />
+        </symbol>
+        <symbol id="i-p-terminal" viewBox="0 0 24 24">
+          <path
+            fill="currentColor"
+            d="M4 2h16v2H4zm0 18h16v2H4zM2 4h2v16H2zm18 0h2v16h-2zM6 16h2v2H6zm2-2h2v2H8zm-2-2h2v2H6z"
+          />
+        </symbol>
 
-                .header-inner {
-                    height: auto;
-                    min-height: 65px;
-                    flex-wrap: wrap;
-                    padding-block: 12px;
-                }
+        <symbol id="i-p-file-text" viewBox="0 0 24 24">
+          <g fill="currentColor">
+            <path d="M6 4H4v16h2zm10-2H6v2h10zm4 4h-2v14h2zm-2 14H6v2h12zM16 4h2v2h-2zm-4 0h2v6h-2z" />
+            <path d="M12 8h6v2h-6zm-4 8h8v2H8zm0-4h8v2H8zm0-4h2v2H8z" />
+          </g>
+        </symbol>
+        <symbol id="i-p-chevron-down" viewBox="0 0 24 24">
+          <path
+            fill="currentColor"
+            d="M13 16h-2v-2h2zm-2-2H9v-2h2zm4 0h-2v-2h2zm-6-2H7v-2h2zm8 0h-2v-2h2zM7 10H5V8h2zm12 0h-2V8h2z"
+          />
+        </symbol>
+        <symbol id="i-p-code" viewBox="0 0 24 24">
+          <path
+            fill="currentColor"
+            d="M11 18H9v-4h2zm-4-1H5v-2h2zm12-2v2h-2v-2zM5 15H3v-2h2zm16 0h-2v-2h2zm-8-1h-2v-4h2zM3 13H1v-2h2zm20 0h-2v-2h2zM5 11H3V9h2zm16 0h-2V9h2zm-6-1h-2V6h2zM7 9H5V7h2zm12 0h-2V7h2z"
+          />
+        </symbol>
+        <symbol id="i-p-user" viewBox="0 0 24 24">
+          <path
+            fill="currentColor"
+            d="M9 2h6v2H9zm0 8h6v2H9zm6-6h2v6h-2zM7 4h2v6H7zM4 18h2v4H4zm14 0h2v4h-2zM8 14h8v2H8zm-2 2h2v2H6zm10 0h2v2h-2z"
+          />
+        </symbol>
+        <symbol id="i-p-cpu" viewBox="0 0 24 24">
+          <path
+            fill="currentColor"
+            d="M5 3h14v2H5zm0 16h14v2H5zM3 5h2v14H3zm16 0h2v14h-2zM9 7h6v2H9zm0 8h6v2H9zM7 9h2v6H7zm8 0h2v6h-2zm-4-8h2v2h-2zm0 20h2v2h-2zM1 11h2v2H1zm20 0h2v2h-2zm0-4h2v2h-2zm0 8h2v2h-2zM1 15h2v2H1zm0-8h2v2H1zm6-6h2v2H7zm8 0h2v2h-2zm0 20h2v2h-2zm-8 0h2v2H7z"
+          />
+        </symbol>
+        <symbol id="i-p-cloud" viewBox="0 0 24 24">
+          <g fill="currentColor">
+            <path
+              d="M22 10h-4v2h4zm2 2h-2v6h2zm-2 6H2v2h20zM2 12H0v6h2zm2-2H2v2h2zm4-2H4v2h4zm8-4h-6v2h6zm-6 2H8v2h2zm0 4H8v2h2zm8-4h-2v2h2z"
+            />
+            <path d="M20 8h-2v4h2zm-2 4h-2v2h2z" />
+          </g>
+        </symbol>
+        <symbol id="i-s-github" viewBox="0 0 24 24">
+          <path
+            fill="currentColor"
+            d="M12 .297c-6.63 0-12 5.373-12 12c0 5.303 3.438 9.8 8.205 11.385c.6.113.82-.258.82-.577c0-.285-.01-1.04-.015-2.04c-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729c1.205.084 1.838 1.236 1.838 1.236c1.07 1.835 2.809 1.305 3.495.998c.108-.776.417-1.305.76-1.605c-2.665-.3-5.466-1.332-5.466-5.93c0-1.31.465-2.38 1.235-3.22c-.135-.303-.54-1.523.105-3.176c0 0 1.005-.322 3.3 1.23c.96-.267 1.98-.399 3-.405c1.02.006 2.04.138 3 .405c2.28-1.552 3.285-1.23 3.285-1.23c.645 1.653.24 2.873.12 3.176c.765.84 1.23 1.91 1.23 3.22c0 4.61-2.805 5.625-5.475 5.92c.42.36.81 1.096.81 2.22c0 1.606-.015 2.896-.015 3.286c0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"
+          />
+        </symbol>
 
-                .nav {
-                    display: flex;
-                    position: static;
-                    width: 100%;
-                    flex-direction: row;
-                    flex-wrap: wrap;
-                    padding: 0;
-                    box-shadow: none;
-                    border: 0;
-                    gap: 0 15px;
-                }
-
-                .nav a {
-                    font-size: 13px;
-                    border: 0;
-                    padding: 5px 0;
-                }
-            }
-        </style>
-    </noscript>
-</head>
-
-<body>
-
-    <!-- ==========================================
-         ANIMATED BACKGROUND
-    =========================================== -->
-
-    <div class="ambient" aria-hidden="true">
-        <div class="ambient-grid"></div>
-        <canvas id="starfield"></canvas>
-        <div class="ambient-glow"></div>
-    </div>
-
-    <div class="cursor-ring" id="cursorRing" aria-hidden="true"></div>
-    <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
-
-    <a class="skip-link" href="#main">Skip to content</a>
-
-    <!-- ==========================================
-         NAVIGATION
-    =========================================== -->
-
-    <header class="site-header" id="top">
-
-        <div class="shell header-inner">
-
-            <a class="brand" href="#home"
-                aria-label="Trushant Rathod, home">
-
-                <span class="brand-mark" aria-hidden="true">
-                    <img src="assets/tr-favicon.png"
-                        width="42" height="42" alt="">
-                </span>
-
-                <span class="brand-name">
-                    Trushant Rathod
-                    <span>Software engineer</span>
-                </span>
-
-            </a>
-
-            <nav class="nav" id="navigation"
-                aria-label="Main navigation">
-
-                <a href="#projects">Work</a>
-                <a href="#about">About</a>
-                <a href="#research">Research</a>
-                <a href="#experience">Experience</a>
-                <a href="#contact">Contact</a>
-
-            </nav>
-
-            <div class="header-actions">
-
-            <a class="header-resume"
-                href="https://drive.google.com/file/d/17JISqpn5hxTqiwVGYstGDVL6738Q8JfA/view?usp=sharing"
-                target="_blank" rel="noopener noreferrer">
-
-                Résumé <span aria-hidden="true">↗</span>
-
-            </a>
-
-                <button class="icon-button menu-toggle"
-                    id="menuToggle"
-                    type="button"
-                    aria-controls="navigation"
-                    aria-expanded="false"
-                    aria-label="Open navigation">
-
-                    <span></span>
-                    <span></span>
-
-                </button>
-
-            </div>
-
+        <symbol id="i-s-leetcode" viewBox="0 0 24 24">
+          <path
+            fill="currentColor"
+            d="M13.483 0a1.37 1.37 0 0 0-.961.438L7.116 6.226l-3.854 4.126a5.3 5.3 0 0 0-1.209 2.104a5 5 0 0 0-.125.513a5.5 5.5 0 0 0 .062 2.362a6 6 0 0 0 .349 1.017a5.9 5.9 0 0 0 1.271 1.818l4.277 4.193l.039.038c2.248 2.165 5.852 2.133 8.063-.074l2.396-2.392c.54-.54.54-1.414.003-1.955a1.38 1.38 0 0 0-1.951-.003l-2.396 2.392a3.02 3.02 0 0 1-4.205.038l-.02-.019l-4.276-4.193c-.652-.64-.972-1.469-.948-2.263a2.7 2.7 0 0 1 .066-.523a2.55 2.55 0 0 1 .619-1.164L9.13 8.114c1.058-1.134 3.204-1.27 4.43-.278l3.501 2.831c.593.48 1.461.387 1.94-.207a1.384 1.384 0 0 0-.207-1.943l-3.5-2.831c-.8-.647-1.766-1.045-2.774-1.202l2.015-2.158A1.384 1.384 0 0 0 13.483 0m-2.866 12.815a1.38 1.38 0 0 0-1.38 1.382a1.38 1.38 0 0 0 1.38 1.382H20.79a1.38 1.38 0 0 0 1.38-1.382a1.38 1.38 0 0 0-1.38-1.382z"
+          />
+        </symbol>
+        <symbol id="i-s-codechef" viewBox="0 0 24 24">
+          <path
+            fill="currentColor"
+            d="M11.257.004q-.554.014-1.1.095c-.54.054-1.08.325-1.675.595c-.757.324-1.515.649-2.218.703c-1.19.378-1.568.919-1.892 1.351c0 .054-.054.108-.054.108c-.433.865-.487 1.73-.325 2.595c.162.541.378 1.029.54 1.515c.38 1.028.758 2 .92 3.136c.163.325.324.757.432 1.19c.27.865.542 1.838 1.353 2.595l.006-.003c.017.019.03.04.048.057l.021-.01l-.02-.584c.648-.974 1.566-1.623 2.864-1.893c.52-.11 1.081-.15 1.663-.128a8.8 8.8 0 0 1 1.798.236c1.46.378 2.595 1.136 2.65 1.785c.027.354.04.695.032 1.036q-.001.096-.007.193l.136.068a.64.64 0 0 0 .206-.19l.003-.003l.006-.008c.04-.054.075-.124.11-.194c.02-.037.038-.086.056-.129c.205-.462.362-1.153.538-1.963c.054-.27.11-.487.163-.703c.433-.973 1.027-1.838 1.622-2.65c.973-1.35 1.892-2.595 1.784-4.055c-1.784-3.461-4.272-4.002-5.57-4.272c-.216-.054-.323-.054-.485-.108c-1.338-.244-2.494-.396-3.605-.365M16.3 14.383a10 10 0 0 0-.032-.983c-.054-.703-1.19-1.46-2.704-1.838a9.5 9.5 0 0 0-1.744-.236a6.8 6.8 0 0 0-1.555.128c-1.244.27-2.216.92-2.811 1.892l.051 1.431c.667-.355 1.733-.874 3.14-1c.065-.005.136-.005.204-.009c.117-.013.266-.044.444-.044c1.607 0 3.268.534 4.877 1.648q.057-.412.07-.823l.045.023c.002-.063.014-.127.015-.19zM11.256.058c.124-.004.254.01.379.011q-.345-.003-.687.016c.103-.006.205-.024.308-.027M10.44.13c-.076.009-.153.013-.229.024c-.817.117-1.774.701-2.75 1.045c.355-.132.714-.296 1.075-.45c.54-.27 1.135-.541 1.621-.595c.094-.014.189-.013.283-.024m-.229.24c.162 0 .379 0 .541.054a1 1 0 0 0-.37-.014a1.2 1.2 0 0 1 .316.068c.58 1-.426 5.279-.679 8.149a57 57 0 0 0 .463 2.72c-.703-1.784-1.406-4.921-1.515-7.354c-.054-.973.001-1.839.218-2.487C9.4.855 9.725.423 10.21.369zm3.136.27c-.81 2.11-.918 6.11-.972 7.354c-.054.54 0 1.73.054 2.595c0 .216.054.432.054.649c0-.217-.054-.379-.054-.595c-.433-3.244-.974-7.136.918-10.002m3.352.379c-.27 2.162-1.405 3.19-1.783 5.3c-.108 1.676-.325 3.622-.379 5.298c-.054-1.676 0-3.46.27-5.245c.27-1.838.865-3.677 1.892-5.353m-10.17.63a.86.86 0 0 1 .6.236l-.014-.007c.133.092.266.209.393.384c-.204.968.255 3.032.04 4.67c.076 1.548.071 3.18.849 4.459c-.98-1.51-1.176-3.437-1.322-5.236c-.113-1.09-.204-2.097-.464-2.903c-.144-.305-.269-.575-.384-.822c-.024-.037-.044-.079-.07-.114a.58.58 0 0 1-.162-.377c0-.054.053-.162.108-.162c.054-.054.161-.056.215-.11a1 1 0 0 1 .21-.018m-1.347.613c-.06.02-.092.041-.14.061c.177-.034.362.034.52.318c-.188.892.436 3.369.428 5.104c.313 1.848.55 3.85 1.572 5.115c-1.19-1.351-1.676-3.73-2.054-5.731c-.325-1.568-.596-2.92-1.136-3.352c-.054-.108-.108-.163-.108-.271c0-.162 0-.379.108-.595c-.277.634-.405 1.267-.37 1.901a3.84 3.84 0 0 1 .37-1.901c0-.054.054-.054.054-.108c.012-.016.031-.035.044-.051a.9.9 0 0 1 .226-.257c.055-.061.096-.12.159-.182c-.053.056-.088.11-.134.165c.027-.018.052-.037.084-.052a.5.5 0 0 1 .377-.164m-.377.164c-.004.007-.008.01-.012.018l.037-.03zm14.76 1.134l-.005.015c.038-.005.075-.017.113-.015c-.037-.002-.076.01-.115.02c-.863 2.642-1.887 5.284-2.911 7.926l-.002.003c-.087.465-.234.884-.54 1.19c.433-.487.486-1.191.54-2.056c.054-.811.054-1.676.487-2.542c0-.053.001-.105.053-.159l.001-.002c.097-.353.202-.689.317-1.018c.418-1.29 1.14-3.166 2.013-3.34c.016-.006.034-.019.05-.022M8.374 16.21l-.324.108c.162.217.27.38.378.433a.8.8 0 0 0 .379.108c.054 0 .161 0 .215-.054l.812-.27c.054 0 .108-.054.162-.054c.108 0 .162 0 .27.054l.271.27l.27-.054c-.108-.162-.27-.323-.378-.377s-.217-.11-.379-.11h-.108l-.866.325h-.161c-.109 0-.216 0-.27-.054s-.163-.162-.271-.325m-2.596.541c-.27.162-.649.433-1.19.649s-.973.433-1.19.649q-.323.324-.323.649c0 .108.054.163.162.217c.054.054.163.054.217.108a28 28 0 0 1 2.216 1.08c.109.054.217.163.272.217c.054.054.107.054.161.054c.109 0 .27-.053.378-.162q.162-.162.163-.325c0-.108-.055-.161-.163-.215c0 0-.433-.217-1.19-.541a12 12 0 0 1-1.188-.595c.162-.27.486-.487.973-.703c.54-.216.92-.433 1.081-.595c.054-.054.054-.108.054-.162a.4.4 0 0 0-.108-.217a.42.42 0 0 0-.27-.108zm11.247 0a.4.4 0 0 0-.216.108c-.054.108-.109.163-.109.217v.054c.162.162.38.27.704.378c.27.054.54.163.811.217q.486.162.649.486v.055c0 .054-.109.162-.325.27c-.108.054-.325.217-.595.433c-.27.162-.433.323-.595.377c-.216.109-.378.217-.432.326c-.054.054-.054.107-.054.161c0 .108.054.108.108.216s.162.11.216.11s.108-.056.162-.056c.27-.162.65-.378 1.082-.757c.486-.378.865-.648 1.082-.81c.216-.108.323-.217.323-.38c0-.053 0-.161-.108-.215c-.378-.433-.918-.702-1.567-.919c-.108-.054-.27-.109-.595-.163c-.162-.054-.325-.108-.433-.108zm-2.974.81c-.27 0-.487.056-.649.218c-.216.162-.27.432-.216.757c0 .27.108.486.27.703s.379.325.595.325c.162 0 .27-.056.433-.11c.27-.162.379-.432.379-.918c0-.379-.109-.649-.271-.81a.9.9 0 0 0-.541-.164zm-4.488.055c-.27 0-.486.055-.648.217c-.217.162-.27.432-.216.757c0 .27.107.486.27.702s.378.326.594.326c.163 0 .271-.056.433-.11c.27-.162.378-.432.378-.918c0-.433-.108-.703-.27-.81a.9.9 0 0 0-.54-.164zm0 .65c.163 0 .271.108.271.27s-.163.27-.27.27c-.163 0-.27-.108-.27-.27s.107-.27.27-.27m4.38.054c.162 0 .271.107.271.27c0 .108-.109.27-.27.27c-.163 0-.27-.108-.27-.27s.107-.27.27-.27m-2.703 2.108l.162.324a1 1 0 0 0 .216.271c.054.054.163.162.27.162h.109c.108 0 .161 0 .215-.054s.164-.054.218-.108l.161-.162c.054-.054.108-.109.108-.163c.054-.054.054-.108.108-.162c0-.054.054-.108.054-.108c-.054.108-.162.216-.216.324c-.108.054-.161.163-.27.163c-.107.054-.216.054-.324.054s-.216 0-.27-.054c-.108 0-.163-.054-.217-.108l-.162-.163c-.054-.054-.108-.162-.162-.216m-.866 1.028c-1.136 0-1.838 1.514-3.46.162c-.432 2.65 2.758 2.866 4.11 1.73c.92-.81.648-1.946-.65-1.892m2.866 0c-1.297-.054-1.568 1.082-.648 1.893c1.351 1.135 4.54.918 4.108-1.731c-1.622 1.352-2.27-.162-3.46-.162"
+          />
+        </symbol>
+        <symbol id="i-s-codeforces" viewBox="0 0 24 24">
+          <path
+            fill="currentColor"
+            d="M4.5 7.5A1.5 1.5 0 0 1 6 9v10.5A1.5 1.5 0 0 1 4.5 21h-3C.673 21 0 20.328 0 19.5V9c0-.828.673-1.5 1.5-1.5zm9-4.5A1.5 1.5 0 0 1 15 4.5v15a1.5 1.5 0 0 1-1.5 1.5h-3c-.827 0-1.5-.672-1.5-1.5v-15c0-.828.673-1.5 1.5-1.5zm9 7.5A1.5 1.5 0 0 1 24 12v7.5a1.5 1.5 0 0 1-1.5 1.5h-3a1.5 1.5 0 0 1-1.5-1.5V12a1.5 1.5 0 0 1 1.5-1.5z"
+          />
+        </symbol>
+        <symbol id="i-p-database" viewBox="0 0 24 24">
+          <path
+            fill="currentColor"
+            d="M2 6h2v4H2zm0 4h2v4H2zm0 4h2v4H2zm18-8h2v4h-2zm0 4h2v4h-2zm0 4h2v4h-2zM4 4h4v2H4zm0 8h4v-2H4zm0 4h4v-2H4zm0 4h4v-2H4zM16 4h4v2h-4zm0 8h4v-2h-4zm0 4h4v-2h-4zm0 4h4v-2h-4zM8 2h8v2H8zm0 12h8v-2H8zm0 4h8v-2H8zm0 4h8v-2H8z"
+          />
+        </symbol>
+        <symbol id="i-p-server" viewBox="0 0 24 24">
+          <path
+            fill="currentColor"
+            d="M6 7h4v2H6zm0 8h4v2H6zM2 5h2v14H2zm18 0h2v14h-2zM4 19h16v2H4zM4 3h16v2H4zm0 8h16v2H4z"
+          />
+        </symbol>
+        <symbol id="i-p-chat" viewBox="0 0 24 24">
+          <path fill="currentColor" d="M20 2H2v20h2V4h16v12H6v2H4v2h2v-2h16V2z" />
+        </symbol>
+        <symbol id="i-p-book" viewBox="0 0 24 24">
+          <path fill="currentColor" d="M8 2h12v20H4V2zm4 8h-2v2H8V4H6v16h12V4h-4v8h-2z" />
+        </symbol>
+        <symbol id="i-p-command" viewBox="0 0 24 24">
+          <path
+            fill="currentColor"
+            d="M4 2H2v8h2zm16 0h2v8h-2zm-6 6h-4V2H4v2h4v4H4v2h4v4H4v2h4v4H4v2h6v-6h4v6h2v-6h4v-2h-4v-4h4V8h-4V2h-2zm-4 6v-4h4v4zM20 2h-4v2h4zM2 14h2v8H2zm14 6h4v2h-4zm6-6h-2v8h2z"
+          />
+        </symbol>
+        <symbol id="i-p-box" viewBox="0 0 24 24">
+          <g fill="currentColor">
+            <path
+              d="M14 4h4v2h-4zm-4-2h4v2h-4zM6 8h4v2H6zm0 10h4v2H6zm4-8h4v2h-4zm0 10h4v2h-4zm4-12h4v2h-4zm0 10h4v2h-4zM6 4h4v2H6zM2 6h4v2H2zm0 10h4v2H2zM18 6h4v2h-4zm0 10h4v2h-4z"
+            />
+            <path d="M2 6h2v12H2zm18 0h2v12h-2zm-8 6h2v8h-2z" />
+          </g>
+        </symbol>
+        <symbol id="i-p-sync" viewBox="0 0 24 24">
+          <path
+            fill="currentColor"
+            d="M4 9V7h12V5h2v2h2v2h-2v2h-2V9zm12 2h-2v2h2zm0-6h-2V3h2zm4 12v-2H8v-2h2v-2H8v2H6v2H4v2h2v2h2v2h2v-2H8v-2z"
+          />
+        </symbol>
+        <symbol id="i-p-sort-numeric" viewBox="0 0 24 24">
+          <path
+            fill="currentColor"
+            d="M13 2h-2v2H9v2h2V4h2v2h2V4h-2zM2 8h4v8H4v-6H2zm6 0h6v5h-4v1h4v2H8v-5h4v-1H8zm12 0h-4v2h4v1h-4v2h4v1h-4v2h6V8zm-9 10v2H9v-2zm2 2h-2v2h2zm0 0v-2h2v2z"
+          />
+        </symbol>
+        <symbol id="i-p-robot-face" viewBox="0 0 24 24">
+          <g fill="currentColor">
+            <path d="M4 6h16v2H4zm0 14h16v2H4zM2 8h2v12H2zm18 0h2v12h-2z" />
+            <path
+              d="M11 4h2v4h-2zm-3 6h2v2H8zm6 0h4v2h-4zm-1-8h4v2h-4zM0 12h2v2H0zm22 0h2v2h-2zm-12 4h4v2h-4zm-2-2h2v2H8zm6 0h2v2h-2z"
+            />
+          </g>
+        </symbol>
+        <symbol id="i-helm" viewBox="0 0 20 18">
+          <path fill="#190f36" d="M8 0h4v3h4v1h2v2h1v3h1v6h-2v2h-2v1H4v-1H2v-2H0V9h1V6h1V4h2V3h4z" />
+          <path fill="#7142d4" d="M9 2h2v2h5v1h1v2h1v8h-2v1h-2v1H6v-1H4v-1H2V7h1V5h1V4h5z" />
+          <path fill="#af90ff" d="M5 4h10v1h1v1h1v7h-1v2H4v-1H3V6h1V5h1z" />
+          <path fill="#ede5ff" d="M5 4h9v1H6v1H4V5h1zM1 9h2v4H1zM17 9h2v4h-2z" />
+          <path fill="#4e289d" d="M5 7h10v1h2v6h-2v1H5v-1H3V8h2z" />
+          <path fill="#140f2f" d="M5 7h10v1h1v5h-1v1H5v-1H4V8h1z" />
+          <path fill="#312455" d="M5 8h10v1H5z" />
+          <path fill="#5af6ff" d="M6 9h2v3H6zM12 9h2v3h-2zM9 1h2v2H9z" />
+          <path fill="white" d="M6 9h1v1H6zM12 9h1v1h-1zM9 1h1v1H9z" />
+          <path fill="#d4bbff" d="M7 15h6v1H7z" />
+        </symbol>
+        <symbol id="i-boot" viewBox="0 0 8 6">
+          <path fill="#1a1033" d="M0 0h6v2h2v4H0z" />
+          <path fill="var(--suit,#a78aff)" d="M1 0h4v2h2v2H1z" />
+          <path fill="#fff" d="M2 1h3v1H2z" />
+          <path fill="#664ca1" d="M1 4h6v1H1z" />
+        </symbol>
+        <symbol id="i-heart" viewBox="0 0 13 12">
+          <path
+            fill="#4e183f"
+            d="M2 0h3v1h1v1h1V1h1V0h3v1h1v1h1v4h-1v1h-1v1h-1v1H9v1H8v1H7v1H6v-1H5v-1H4V9H3V8H2V7H1V6H0V2h1V1h1z"
+          />
+          <path
+            fill="#da2465"
+            d="M2 1h3v1h1v1h1V2h1V1h3v1h1v4h-1v1h-1v1H9v1H8v1H7v1H6v-1H5V9H4V8H3V7H2V6H1V2h1z"
+          />
+          <path fill="#ff5686" d="M2 1h3v1h1v1h1V2h1V1h2v1h1v3h-1v1H9v1H8v1H7v1H6V8H4V7H3V6H2V5H1V2h1z" />
+          <path fill="#fff" d="M3 2h2v1H3v2H2V3h1z" />
+        </symbol>
+      </defs>
+    </svg>
+    <div id="skill-tip" role="tooltip" hidden><strong></strong><span></span></div>
+    <div class="pointer-lens" aria-hidden="true"><i></i></div>
+    <div class="deep-space" aria-hidden="true">
+      <div class="landscape" aria-hidden="true">
+        <div class="world"></div>
+        <div id="sky">
+          <i class="stardust"></i><i class="stardust"></i><i class="comet"></i><i class="comet second"></i>
         </div>
-
-        <div class="scroll-progress" aria-hidden="true"></div>
-
+      </div>
+      <div class="space-veil"></div>
+    </div>
+    <header class="topbar">
+      <div class="wrap bar-content">
+        <a class="brand" href="#home" aria-label="Trushant Rathod, home">
+          <span class="brand-icon"><img src="assets/tr-favicon.svg" width="38" height="38" alt="" /></span>
+          <span class="wordmark"
+            >trushant<span class="word-dot">.</span><span class="extension">dev</span></span
+          >
+        </a>
+        <div class="track">
+          <div class="deck"></div>
+          <div class="course">
+            <div class="march">
+              <span class="marcher"
+                ><button
+                  type="button"
+                  class="pixel-target pilot"
+                  aria-label="Shoot the running astronaut"
+                  style="--cue: 0.3s"
+                >
+                  <span class="pixel-art" aria-hidden="true"
+                    ><svg
+                      class="scout sprite"
+                      viewBox="0 0 26 30"
+                      aria-hidden="true"
+                      shape-rendering="crispEdges"
+                    >
+                      <g class="foot back"><use href="#i-boot" x="13" y="24" width="8" height="6" /></g>
+                      <g class="pack">
+                        <path fill="#1c103e" d="M1 16h6v-1h12v3h4v6h-4v2H5v-2H1z" />
+                        <path fill="#8150dc" d="M2 17h5v6H2z" />
+                        <path fill="#b794ff" d="M7 16h11v3h4v4h-5v2H7z" />
+                        <path fill="#f1edff" d="M9 17h8v4H9zM18 19h3v2h-3z" />
+                        <path fill="#403b7f" d="M9 21h8v2H9z" />
+                        <path fill="#40f5f9" d="M13 19h3v3h-3z" />
+                      </g>
+                      <g class="foot near"><use href="#i-boot" x="6" y="24" width="8" height="6" /></g>
+                      <g class="sleeve">
+                        <path fill="#191137" d="M5 16h6v7H5z" />
+                        <path fill="#e9dbff" d="M6 17h4v3H6z" />
+                        <path fill="#9160e0" d="M6 20h4v2H6z" />
+                      </g>
+                      <g class="visor"><use href="#i-helm" x="4" y="0" width="20" height="18" /></g></svg
+                  ></span>
+                  <span class="speech" aria-hidden="true">Shoot me!</span>
+                </button></span
+              ><span class="buddy"
+                ><button
+                  type="button"
+                  class="pixel-target crab"
+                  aria-label="Shoot the running crab"
+                  style="--cue: 1.8s"
+                >
+                  <span class="pixel-art" aria-hidden="true"
+                    ><svg
+                      class="critter sprite"
+                      aria-hidden="true"
+                      viewBox="0 0 24 17"
+                      shape-rendering="crispEdges"
+                    >
+                      <path class="feelers" fill="#4eb3b1" d="M5 0h2v2h2v3H7V2H5zM18 0h-2v2h-2v3h2V2h2z" />
+                      <g class="claws">
+                        <path
+                          fill="#13416a"
+                          d="M1 9h5v6H4v2H1v-2h1v-4H1zm7 4h3v4H7v-2h1zm6 0h3v2h1v2h-4zm5-4h4v2h-1v4h1v2h-3v-2h-1z"
+                        />
+                        <path fill="#72f4e7" d="M2 10h2v4H2zm6 5h2v1H8zm7 0h2v1h-2zm5-5h2v4h-2z" />
+                      </g>
+                      <g class="shell">
+                        <path fill="#111b3f" d="M7 3h10v2h2v2h2v6h-2v2H5v-2H3V7h2V5h2z" />
+                        <path fill="#168b9c" d="M7 4h10v2h2v2h1v4h-2v2H6v-2H4V8h1V6h2z" />
+                        <path fill="#51ead2" d="M7 4h9v1h2v3h1v4H6V7h1z" />
+                        <path fill="#cefaff" d="M8 4h7v1H9v1H7V5h1z" />
+                        <path fill="#15304c" d="M10 7h2v4h-2zM16 7h2v4h-2z" />
+                        <path fill="#ff77a3" d="M8 10h2v1H8zm10 0h2v1h-2z" />
+                      </g></svg
+                  ></span>
+                  <span class="speech" aria-hidden="true">Shoot me!</span>
+                </button></span
+              >
+            </div>
+            <span class="pickup" aria-hidden="true" style="left: 20%">
+              <span class="token"
+                ><svg viewBox="0 0 12 14"><use href="#i-gold" /></svg
+              ></span>
+              <b>+1</b><i class="spark"></i></span
+            ><span class="pickup" aria-hidden="true" style="left: 40%">
+              <span class="token"
+                ><svg viewBox="0 0 12 14"><use href="#i-gold" /></svg
+              ></span>
+              <b>+1</b><i class="spark"></i></span
+            ><span class="pickup" aria-hidden="true" style="left: 60%">
+              <span class="token"
+                ><svg viewBox="0 0 12 14"><use href="#i-gold" /></svg
+              ></span>
+              <b>+1</b><i class="spark"></i></span
+            ><span class="pickup" aria-hidden="true" style="left: 80%">
+              <span class="token"
+                ><svg viewBox="0 0 12 14"><use href="#i-gold" /></svg
+              ></span>
+              <b>+1</b><i class="spark"></i
+            ></span>
+            <div class="celebrate" aria-hidden="true">
+              <svg viewBox="0 0 24 23"><use href="#i-prize" /></svg><span>Level up!</span>
+            </div>
+            <div class="burst" aria-hidden="true">
+              <i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+            </div>
+          </div>
+          <svg aria-hidden="true" class="flag" viewBox="0 0 14 18" shape-rendering="crispEdges">
+            <path d="M1 1h2v16H1z" fill="#ae98fc" />
+            <path d="M3 2h10v1h-1v2h-2v1h2v2h1v1H3z" fill="#a776ff" />
+            <path d="M3 2h10v1H3z" fill="#eccfff" />
+            <path d="M0 16h5v2H0z" fill="#876bcc" />
+          </svg>
+        </div>
+        <nav aria-label="Sections">
+          <a href="#home" aria-current="location">Home</a>
+          <a href="#about" title="About me and tech stack">About</a>
+          <a href="#work">Projects</a>
+          <a href="#journey" title="Experience, education and competitive programming">Journey</a>
+          <a href="#research">Research</a>
+          <a href="#contact">Contact</a>
+          <button
+            class="mode-switch"
+            type="button"
+            aria-label="Switch to light mode"
+            title="Switch to light mode"
+          >
+            <svg class="ico" aria-hidden="true"><use href="#i-sun" /></svg>
+          </button>
+        </nav>
+        <a
+          href="https://drive.google.com/file/d/17JISqpn5hxTqiwVGYstGDVL6738Q8JfA/view?usp=sharing"
+          class="button resume"
+          target="_blank"
+          rel="noopener"
+          ><svg class="ico ico-file-text" aria-hidden="true" focusable="false">
+            <use href="#i-file-text"></use></svg
+          >Resume</a
+        >
+      </div>
+      <div class="progress" aria-hidden="true"></div>
     </header>
-
-    <main id="main">
-
-        <!-- ==========================================
-             HERO SECTION
-        =========================================== -->
-
-        <section id="home" class="shell hero"
-            aria-labelledby="hero-title">
-
-            <div class="hero-content">
-
-                <div class="hero-kicker entrance" style="--i:0">
-                    <span class="status-dot"></span>
-                    Available for software engineering roles
+    <main>
+      <section id="home" aria-labelledby="name">
+        <div class="wrap intro">
+          <div class="identity enter">
+            <p class="availability"><span></span>Available for work</p>
+            <h1 id="name">
+              Trushant <span>Rathod<i aria-hidden="true"></i></span>
+            </h1>
+          </div>
+          <figure class="player enter">
+            <div class="tilt-card">
+              <div class="frame">
+                <div class="photo">
+                  <div class="portrait-sky" aria-hidden="true">
+                    <i class="constellation"></i><i class="streak"></i><i class="streak"></i
+                    ><i class="streak"></i>
+                  </div>
+                  <img
+                    src="assets/profile.webp"
+                    alt="Trushant Rathod"
+                    width="469"
+                    height="532"
+                    fetchpriority="high"
+                  />
                 </div>
+                <div class="trim" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+              </div>
+              <div class="player-tag" aria-hidden="true">P1</div>
+              <div class="health" aria-hidden="true">
+                <svg class="ico ico-heart" aria-hidden="true" focusable="false">
+                  <use href="#i-heart"></use>
+                </svg>
+                <svg class="ico ico-heart" aria-hidden="true" focusable="false">
+                  <use href="#i-heart"></use>
+                </svg>
+                <svg class="ico ico-heart" aria-hidden="true" focusable="false">
+                  <use href="#i-heart"></use>
+                </svg>
+              </div>
+            </div>
+          </figure>
+          <div class="bio-line enter">
+            <p class="role">Full-Stack Developer <b>&amp;</b> AI Engineer</p>
+            <p class="motto">Think<span>.</span> Build<span>.</span> Evolve<span>.</span></p>
+            <div class="actions hero-actions">
+              <a
+                class="button primary"
+                href="https://drive.google.com/file/d/17JISqpn5hxTqiwVGYstGDVL6738Q8JfA/view?usp=sharing"
+                target="_blank"
+                rel="noopener"
+                ><svg class="ico ico-p-file-text" aria-hidden="true" focusable="false">
+                  <use href="#i-p-file-text"></use>
+                </svg>
+                View resume</a
+              >
+              <a class="button glass" href="#contact"
+                ><svg class="ico ico-p-chat" aria-hidden="true"><use href="#i-p-chat" /></svg>Get in touch</a
+              >
+            </div>
+            <div class="hero-links">
+              <span class="location"
+                ><svg class="ico ico-map-pin" aria-hidden="true" focusable="false">
+                  <use href="#i-map-pin"></use>
+                </svg>
+                Mumbai, India</span
+              >
+            </div>
+          </div>
+        </div>
+        <div class="hero-edge" aria-hidden="true">
+          <span class="scroll-hint"
+            >Scroll to explore<span class="chevrons"
+              ><svg class="ico ico-p-chevron-down" aria-hidden="true" focusable="false">
+                <use href="#i-p-chevron-down"></use>
+              </svg>
+              <svg class="ico ico-p-chevron-down" aria-hidden="true" focusable="false">
+                <use href="#i-p-chevron-down"></use></svg></span
+          ></span>
+        </div>
+      </section>
 
-                <p class="hero-intro entrance" style="--i:1">
-                    Hi, I'm Trushant Rathod.
+      <section id="about" class="wrap section" aria-labelledby="about-title">
+        <header class="section-bar" data-reveal>
+          <h2 id="about-title">
+            <svg class="ico ico-p-user" aria-hidden="true" focusable="false">
+              <use href="#i-p-user"></use>
+            </svg>
+            About me
+          </h2>
+          <div class="rule"></div>
+        </header>
+        <div class="bio-grid panel">
+          <article class="bio" data-reveal>
+            <div class="desk-scout">
+              <svg class="scout sprite" viewBox="0 0 26 30" aria-hidden="true" shape-rendering="crispEdges">
+                <g class="foot back"><use href="#i-boot" x="13" y="24" width="8" height="6" /></g>
+                <g class="pack">
+                  <path fill="#1c103e" d="M1 16h6v-1h12v3h4v6h-4v2H5v-2H1z" />
+                  <path fill="#8150dc" d="M2 17h5v6H2z" />
+                  <path fill="#b794ff" d="M7 16h11v3h4v4h-5v2H7z" />
+                  <path fill="#f1edff" d="M9 17h8v4H9zM18 19h3v2h-3z" />
+                  <path fill="#403b7f" d="M9 21h8v2H9z" />
+                  <path fill="#40f5f9" d="M13 19h3v3h-3z" />
+                </g>
+                <g class="foot near"><use href="#i-boot" x="6" y="24" width="8" height="6" /></g>
+                <g class="sleeve">
+                  <path fill="#191137" d="M5 16h6v7H5z" />
+                  <path fill="#e9dbff" d="M6 17h4v3H6z" />
+                  <path fill="#9160e0" d="M6 20h4v2H6z" />
+                </g>
+                <g class="visor"><use href="#i-helm" x="4" y="0" width="20" height="18" /></g></svg
+              ><svg
+                class="critter sprite"
+                aria-hidden="true"
+                viewBox="0 0 24 17"
+                shape-rendering="crispEdges"
+              >
+                <path class="feelers" fill="#4eb3b1" d="M5 0h2v2h2v3H7V2H5zM18 0h-2v2h-2v3h2V2h2z" />
+                <g class="claws">
+                  <path
+                    fill="#13416a"
+                    d="M1 9h5v6H4v2H1v-2h1v-4H1zm7 4h3v4H7v-2h1zm6 0h3v2h1v2h-4zm5-4h4v2h-1v4h1v2h-3v-2h-1z"
+                  />
+                  <path fill="#72f4e7" d="M2 10h2v4H2zm6 5h2v1H8zm7 0h2v1h-2zm5-5h2v4h-2z" />
+                </g>
+                <g class="shell">
+                  <path fill="#111b3f" d="M7 3h10v2h2v2h2v6h-2v2H5v-2H3V7h2V5h2z" />
+                  <path fill="#168b9c" d="M7 4h10v2h2v2h1v4h-2v2H6v-2H4V8h1V6h2z" />
+                  <path fill="#51ead2" d="M7 4h9v1h2v3h1v4H6V7h1z" />
+                  <path fill="#cefaff" d="M8 4h7v1H9v1H7V5h1z" />
+                  <path fill="#15304c" d="M10 7h2v4h-2zM16 7h2v4h-2z" />
+                  <path fill="#ff77a3" d="M8 10h2v1H8zm10 0h2v1h-2z" />
+                </g>
+              </svg>
+            </div>
+            <h3>Trushant Rathod</h3>
+            <span class="bio-location"
+              ><svg class="ico ico-map-pin" aria-hidden="true" focusable="false">
+                <use href="#i-map-pin"></use>
+              </svg>
+              Mumbai, India</span
+            >
+            <p>
+              I'm a computer engineering graduate who likes following a problem from the algorithm to the
+              interface. With Conscia, that meant showing shoppers which words in a review changed a
+              prediction.
+            </p>
+            <p>
+              Outside of project work, I practise data structures and algorithms through programming contests.
+            </p>
+            <a
+              class="text-link"
+              href="https://drive.google.com/file/d/17JISqpn5hxTqiwVGYstGDVL6738Q8JfA/view?usp=sharing"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><svg class="ico ico-file-text" aria-hidden="true" focusable="false">
+                <use href="#i-file-text"></use>
+              </svg>
+              View resume</a
+            >
+          </article>
+          <div class="stack-list" id="stack" aria-labelledby="stack-title">
+            <h3 id="stack-title">
+              <svg class="ico" aria-hidden="true"><use href="#i-p-cpu" /></svg>Tech stack
+            </h3>
+            <section class="skills" data-reveal>
+              <h4>
+                <svg class="ico ico-p-terminal" aria-hidden="true" focusable="false">
+                  <use href="#i-p-terminal"></use>
+                </svg>
+                Languages
+              </h4>
+              <ul class="skill-items">
+                <li>
+                  <img
+                    src="assets/logos/c.svg"
+                    class="logo logo-c"
+                    width="26"
+                    height="26"
+                    alt=""
+                    loading="lazy"
+                  /><span>C</span>
+                </li>
+                <li>
+                  <img
+                    src="assets/logos/cplusplus.svg"
+                    class="logo logo-cplusplus"
+                    width="26"
+                    height="26"
+                    alt=""
+                    loading="lazy"
+                  /><span>C++</span>
+                </li>
+                <li>
+                  <img
+                    src="assets/logos/python.svg"
+                    class="logo logo-python"
+                    width="26"
+                    height="26"
+                    alt=""
+                    loading="lazy"
+                  /><span>Python</span>
+                </li>
+                <li>
+                  <img
+                    src="assets/logos/java.svg"
+                    class="logo logo-java"
+                    width="26"
+                    height="26"
+                    alt=""
+                    loading="lazy"
+                  /><span>Java</span>
+                </li>
+                <li>
+                  <img
+                    src="assets/logos/javascript.svg"
+                    class="logo logo-javascript"
+                    width="26"
+                    height="26"
+                    alt=""
+                    loading="lazy"
+                  /><span>JavaScript</span>
+                </li>
+                <li>
+                  <img
+                    src="assets/logos/typescript.svg"
+                    class="logo logo-typescript"
+                    width="26"
+                    height="26"
+                    alt=""
+                    loading="lazy"
+                  /><span>TypeScript</span>
+                </li>
+                <li>
+                  <svg class="ico ico-p-database" aria-hidden="true" focusable="false">
+                    <use href="#i-p-database"></use></svg
+                  ><span>SQL</span>
+                </li>
+              </ul>
+            </section>
+            <section class="skills" data-reveal>
+              <h4>
+                <svg class="ico ico-p-code" aria-hidden="true" focusable="false">
+                  <use href="#i-p-code"></use>
+                </svg>
+                Frameworks & APIs
+              </h4>
+              <ul class="skill-items">
+                <li>
+                  <img
+                    src="assets/logos/react.svg"
+                    class="logo logo-react"
+                    width="26"
+                    height="26"
+                    alt=""
+                    loading="lazy"
+                  /><span>React.js</span>
+                </li>
+                <li>
+                  <img
+                    src="assets/logos/nextjs.svg"
+                    class="logo logo-nextjs"
+                    width="26"
+                    height="26"
+                    alt=""
+                    loading="lazy"
+                  /><span>Next.js</span>
+                </li>
+                <li>
+                  <img
+                    src="assets/logos/nodejs.svg"
+                    class="logo logo-nodejs"
+                    width="26"
+                    height="26"
+                    alt=""
+                    loading="lazy"
+                  /><span>Node.js</span>
+                </li>
+                <li>
+                  <img
+                    src="assets/logos/express.svg"
+                    class="logo logo-express"
+                    width="26"
+                    height="26"
+                    alt=""
+                    loading="lazy"
+                  /><span>Express.js</span>
+                </li>
+                <li>
+                  <img
+                    src="assets/logos/fastapi.svg"
+                    class="logo logo-fastapi"
+                    width="26"
+                    height="26"
+                    alt=""
+                    loading="lazy"
+                  /><span>FastAPI</span>
+                </li>
+                <li>
+                  <img
+                    src="assets/logos/flask.svg"
+                    class="logo logo-flask"
+                    width="26"
+                    height="26"
+                    alt=""
+                    loading="lazy"
+                  /><span>Flask</span>
+                </li>
+                <li>
+                  <img
+                    src="assets/logos/tailwindcss.svg"
+                    class="logo logo-tailwindcss"
+                    width="26"
+                    height="26"
+                    alt=""
+                    loading="lazy"
+                  /><span>Tailwind CSS</span>
+                </li>
+                <li>
+                  <svg class="ico ico-p-server" aria-hidden="true" focusable="false">
+                    <use href="#i-p-server"></use></svg
+                  ><span>REST APIs</span>
+                </li>
+              </ul>
+            </section>
+            <section class="skills" data-reveal>
+              <h4>
+                <svg class="ico ico-p-cpu" aria-hidden="true" focusable="false">
+                  <use href="#i-p-cpu"></use>
+                </svg>
+                AI & machine learning
+              </h4>
+              <ul class="skill-items">
+                <li>
+                  <img
+                    src="assets/logos/tensorflow.svg"
+                    class="logo logo-tensorflow"
+                    width="26"
+                    height="26"
+                    alt=""
+                    loading="lazy"
+                  /><span>TensorFlow</span>
+                </li>
+                <li>
+                  <img
+                    src="assets/logos/keras.svg"
+                    class="logo logo-keras"
+                    width="26"
+                    height="26"
+                    alt=""
+                    loading="lazy"
+                  /><span>Keras</span>
+                </li>
+                <li>
+                  <img
+                    src="assets/logos/scikitlearn.svg"
+                    class="logo logo-scikitlearn"
+                    width="26"
+                    height="26"
+                    alt=""
+                    loading="lazy"
+                  /><span>Scikit-learn</span>
+                </li>
+                <li>
+                  <img
+                    src="assets/logos/langchain.svg"
+                    class="logo logo-langchain"
+                    width="26"
+                    height="26"
+                    alt=""
+                    loading="lazy"
+                  /><span>LangChain</span>
+                </li>
+                <li>
+                  <svg class="ico ico-p-chat" aria-hidden="true" focusable="false">
+                    <use href="#i-p-chat"></use></svg
+                  ><span>NLP</span>
+                </li>
+                <li>
+                  <svg class="ico ico-p-robot-face" aria-hidden="true" focusable="false">
+                    <use href="#i-p-robot-face"></use></svg
+                  ><span>LLMs</span>
+                </li>
+                <li>
+                  <svg class="ico ico-p-book" aria-hidden="true" focusable="false">
+                    <use href="#i-p-book"></use></svg
+                  ><span>RAG</span>
+                </li>
+                <li>
+                  <svg class="ico ico-p-command" aria-hidden="true" focusable="false">
+                    <use href="#i-p-command"></use></svg
+                  ><span>Prompt engineering</span>
+                </li>
+              </ul>
+            </section>
+            <section class="skills" data-reveal>
+              <h4>
+                <svg class="ico ico-p-cloud" aria-hidden="true" focusable="false">
+                  <use href="#i-p-cloud"></use>
+                </svg>
+                Data, tools & concepts
+              </h4>
+              <ul class="skill-items">
+                <li>
+                  <img
+                    src="assets/logos/postgresql.svg"
+                    class="logo logo-postgresql"
+                    width="26"
+                    height="26"
+                    alt=""
+                    loading="lazy"
+                  /><span>PostgreSQL</span>
+                </li>
+                <li>
+                  <img
+                    src="assets/logos/mysql.svg"
+                    class="logo logo-mysql"
+                    width="26"
+                    height="26"
+                    alt=""
+                    loading="lazy"
+                  /><span>MySQL</span>
+                </li>
+                <li>
+                  <img
+                    src="assets/logos/mongodb.svg"
+                    class="logo logo-mongodb"
+                    width="26"
+                    height="26"
+                    alt=""
+                    loading="lazy"
+                  /><span>MongoDB</span>
+                </li>
+                <li>
+                  <img
+                    src="assets/logos/firebase.svg"
+                    class="logo logo-firebase"
+                    width="26"
+                    height="26"
+                    alt=""
+                    loading="lazy"
+                  /><span>Firebase</span>
+                </li>
+                <li>
+                  <img
+                    src="assets/logos/amazonwebservices.svg"
+                    class="logo logo-amazonwebservices"
+                    width="26"
+                    height="26"
+                    alt=""
+                    loading="lazy"
+                  /><span>AWS</span>
+                </li>
+                <li>
+                  <img
+                    src="assets/logos/docker.svg"
+                    class="logo logo-docker"
+                    width="26"
+                    height="26"
+                    alt=""
+                    loading="lazy"
+                  /><span>Docker</span>
+                </li>
+                <li>
+                  <img
+                    src="assets/logos/git.svg"
+                    class="logo logo-git"
+                    width="26"
+                    height="26"
+                    alt=""
+                    loading="lazy"
+                  /><span>Git</span>
+                </li>
+                <li>
+                  <img
+                    src="assets/logos/github.svg"
+                    class="logo logo-github"
+                    width="26"
+                    height="26"
+                    alt=""
+                    loading="lazy"
+                  /><span>GitHub</span>
+                </li>
+                <li>
+                  <svg class="ico ico-p-sync" aria-hidden="true" focusable="false">
+                    <use href="#i-p-sync"></use></svg
+                  ><span>CI/CD</span>
+                </li>
+                <li>
+                  <svg class="ico ico-p-sort-numeric" aria-hidden="true" focusable="false">
+                    <use href="#i-p-sort-numeric"></use></svg
+                  ><span>DSA</span>
+                </li>
+                <li>
+                  <svg class="ico ico-p-box" aria-hidden="true" focusable="false">
+                    <use href="#i-p-box"></use></svg
+                  ><span>OOP</span>
+                </li>
+              </ul>
+            </section>
+          </div>
+        </div>
+      </section>
+      <section class="wrap section" id="work" aria-labelledby="work-title">
+        <header class="section-bar" data-reveal>
+          <h2 id="work-title">
+            <svg class="ico ico-p-folder" aria-hidden="true" focusable="false">
+              <use href="#i-p-folder"></use>
+            </svg>
+            Featured projects
+          </h2>
+          <div class="rule"></div>
+        </header>
+        <div class="projects">
+          <article class="project panel" data-id="conscia" data-reveal>
+            <div class="scene" aria-label="Illustrative demo of Conscia">
+              <div class="showcase-art" aria-hidden="true">
+                <div class="stage">
+                  <img
+                    class="backplate"
+                    src="assets/art/forest.webp"
+                    alt=""
+                    loading="lazy"
+                    width="1000"
+                    height="561"
+                  />
+                  <svg class="motion-layer" viewBox="0 0 834 468">
+                    <defs>
+                      <clipPath id="bag-mask">
+                        <path
+                          clip-rule="evenodd"
+                          d="M322 296L337 153H373Q376 106 413 99L426 98L420 90L383 91L363 75L353 46L394 44L416 54L424 64L431 91L442 71L440 57L456 33L483 20L512 20L536 25L514 61L501 77L477 88L442 88L433 98Q479 100 486 153L518 152L532 289L485 301Z M384 153H402Q403 120 418 108Q386 113 384 153Z M409 153H443Q441 120 428 108Q408 121 409 153Z M455 153H478Q476 116 446 108Q455 127 455 153Z"
+                        />
+                      </clipPath>
+                    </defs>
+                    <ellipse class="bag-shadow" cx="417" cy="330" rx="104" ry="10" fill="#115331" />
+                    <g class="floating-bag">
+                      <ellipse
+                        class="orbit-dash"
+                        cx="420"
+                        cy="226"
+                        rx="176"
+                        ry="48"
+                        transform="rotate(-5 420 226)"
+                        stroke="#ddff71"
+                      />
+                      <image
+                        href="assets/art/conscia.webp"
+                        clip-path="url(#bag-mask)"
+                        width="834"
+                        height="468"
+                      />
+                    </g>
+                  </svg>
+                </div>
+              </div>
+              <div class="actor">
+                <div class="player-run">
+                  <button
+                    type="button"
+                    class="pixel-target pilot"
+                    aria-label="Shoot the Conscia astronaut"
+                    style="--cue: 1.45s"
+                  >
+                    <span class="pixel-art" aria-hidden="true"
+                      ><svg
+                        class="scout sprite"
+                        viewBox="0 0 26 30"
+                        aria-hidden="true"
+                        shape-rendering="crispEdges"
+                      >
+                        <g class="foot back"><use href="#i-boot" x="13" y="24" width="8" height="6" /></g>
+                        <g class="pack">
+                          <path fill="#1c103e" d="M1 16h6v-1h12v3h4v6h-4v2H5v-2H1z" />
+                          <path fill="#8150dc" d="M2 17h5v6H2z" />
+                          <path fill="#b794ff" d="M7 16h11v3h4v4h-5v2H7z" />
+                          <path fill="#f1edff" d="M9 17h8v4H9zM18 19h3v2h-3z" />
+                          <path fill="#403b7f" d="M9 21h8v2H9z" />
+                          <path fill="#40f5f9" d="M13 19h3v3h-3z" />
+                        </g>
+                        <g class="foot near"><use href="#i-boot" x="6" y="24" width="8" height="6" /></g>
+                        <g class="sleeve">
+                          <path fill="#191137" d="M5 16h6v7H5z" />
+                          <path fill="#e9dbff" d="M6 17h4v3H6z" />
+                          <path fill="#9160e0" d="M6 20h4v2H6z" />
+                        </g>
+                        <g class="visor"><use href="#i-helm" x="4" y="0" width="20" height="18" /></g></svg
+                    ></span>
+                    <span class="speech" aria-hidden="true">Shoot me!</span>
+                  </button>
+                </div>
+              </div>
+              <div class="mini review">
+                <div class="demo-row"><span>Review analysis</span><span class="status">Sample</span></div>
+                <div class="review-phrase">“Packed in <mark>recycled paper</mark>.”</div>
+                <div class="readout">
+                  <span class="metric">Environment</span>
+                  <div class="meter"><b></b></div>
+                  <strong class="demo-number">86%</strong>
+                </div>
+              </div>
+            </div>
+            <div class="project-body">
+              <div class="card-top">
+                <h3>Conscia</h3>
+                <span>Applied AI</span>
+              </div>
+              <div class="project-copy">
+                <p>
+                  Shoppers can compare what reviews say about the environment, working conditions, animal
+                  welfare and corporate governance. Conscia highlights the phrases behind each score.
                 </p>
-
-                <h1 id="hero-title" class="entrance" style="--i:2">
-                    Think. Build.<br>
-                    <em>Evolve.</em>
-                </h1>
-
-                <p class="hero-description entrance" style="--i:3">
-                    Full-stack developer building intelligent applications,
-                    reliable APIs and thoughtful interfaces.
+                <p>
+                  I trained a neural network on 4,800 product records and combined BERT and VADER sentiment
+                  scores in a 60:40 split. The React interface lets shoppers compare products side by side.
                 </p>
-
-                <div class="hero-actions entrance" style="--i:4">
-
-                    <a class="button primary" href="#projects">
-                        Explore my work
-                        <span aria-hidden="true">↘</span>
-                    </a>
-
-                <a class="button secondary"
-                    href="https://drive.google.com/file/d/17JISqpn5hxTqiwVGYstGDVL6738Q8JfA/view?usp=sharing"
-                    target="_blank" rel="noopener noreferrer">
-
-                    View résumé
-                    <span aria-hidden="true">↗</span>
-
-                </a>
-
-                </div>
-
-                <div class="hero-links entrance" style="--i:5">
-
-                    <a href="https://github.com/trushantrathod"
-                        target="_blank" rel="noopener">
-                        GitHub ↗
-                    </a>
-
-                    <a href="https://www.linkedin.com/in/trushant-rathod-b8705b256/"
-                        target="_blank" rel="noopener">
-                        LinkedIn ↗
-                    </a>
-
-                    <span class="location">
-
-                        <svg viewBox="0 0 24 24"
-                            width="15" height="15"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.6"
-                            aria-hidden="true">
-
-                            <path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/>
-                            <circle cx="12" cy="10" r="2.5"/>
-
-                        </svg>
-
-                        Mumbai, India
-
-                    </span>
-
-                </div>
-
-                <div class="focus-line entrance" style="--i:6">
-
-                    <span class="focus-indicator"></span>
-                    <span>Currently exploring</span>
-
-                    <span class="rotating-role" id="rotatingRole">
-                        Full-stack systems
-                    </span>
-
-                </div>
-
+              </div>
+              <ul class="chips" aria-label="Core technologies">
+                <li>
+                  <img
+                    src="assets/logos/react.svg"
+                    class="logo logo-react"
+                    width="17"
+                    height="17"
+                    alt=""
+                    loading="lazy"
+                  />React.js
+                </li>
+                <li>
+                  <img
+                    src="assets/logos/flask.svg"
+                    class="logo logo-flask"
+                    width="17"
+                    height="17"
+                    alt=""
+                    loading="lazy"
+                  />Flask
+                </li>
+                <li>
+                  <img
+                    src="assets/logos/tensorflow.svg"
+                    class="logo logo-tensorflow"
+                    width="17"
+                    height="17"
+                    alt=""
+                    loading="lazy"
+                  />TensorFlow
+                </li>
+              </ul>
+              <div class="project-actions">
+                <a
+                  class="live-link"
+                  href="https://consciashop.netlify.app/"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="Visit Conscia website"
+                  ><svg class="ico ico-globe" aria-hidden="true" focusable="false">
+                    <use href="#i-globe"></use>
+                  </svg>
+                  Live site</a
+                >
+                <a
+                  href="https://github.com/trushantrathod/Conscia_2"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="View Conscia source on GitHub"
+                  ><svg class="ico ico-s-github" aria-hidden="true" focusable="false">
+                    <use href="#i-s-github"></use>
+                  </svg>
+                  Source code</a
+                >
+              </div>
             </div>
-
-            <!-- ANIMATED PROFILE -->
-
-            <div class="hero-portrait entrance" style="--i:3">
-
-                <div class="portrait-orbit" aria-hidden="true">
-                    <i></i>
-                    <i></i>
-                    <i></i>
+          </article>
+          <article class="project panel" data-id="socialdash" data-reveal>
+            <div class="scene" aria-label="Illustrative demo of SocialDash">
+              <div class="showcase-art" aria-hidden="true">
+                <div class="stage">
+                  <img
+                    class="backplate"
+                    src="assets/art/socialdash.webp"
+                    alt=""
+                    loading="lazy"
+                    width="834"
+                    height="468"
+                  />
+                  <svg class="motion-layer" viewBox="0 0 834 468">
+                    <path
+                      class="chart-sweep"
+                      pathLength="100"
+                      fill="none"
+                      stroke="#fff"
+                      stroke-width="9"
+                      stroke-linecap="round"
+                      d="M270 272L309 236L321 250L388 189L419 210L490 145L516 163L600 89"
+                    />
+                    <g class="chart-pings" stroke="#7df7ff" stroke-width="5" fill="none">
+                      <circle cx="308" cy="238" r="14" />
+                      <circle cx="388" cy="189" r="14" />
+                      <circle cx="490" cy="145" r="14" />
+                      <circle cx="591" cy="99" r="14" />
+                    </g>
+                    <g class="floating-reactions" fill="#ff8ae2">
+                      <path d="M0 4h6V0h9v4h4V0h9v4h5v9h-4v5h-5v5h-5v4h-5v-4H9v-5H4v-5H0Z" />
+                      <path d="M0 4h6V0h9v4h4V0h9v4h5v9h-4v5h-5v5h-5v4h-5v-4H9v-5H4v-5H0Z" />
+                    </g>
+                  </svg>
                 </div>
-
-                <div class="portrait-top">
-                    <span>ENGINEER / DEVELOPER</span>
-                    <span>01 — 26</span>
+              </div>
+              <div class="actor">
+                <div class="player-run">
+                  <button
+                    type="button"
+                    class="pixel-target crab"
+                    aria-label="Shoot the SocialDash crab"
+                    style="--cue: 2.45s"
+                  >
+                    <span class="pixel-art" aria-hidden="true"
+                      ><svg
+                        class="critter sprite"
+                        aria-hidden="true"
+                        viewBox="0 0 24 17"
+                        shape-rendering="crispEdges"
+                      >
+                        <path class="feelers" fill="#4eb3b1" d="M5 0h2v2h2v3H7V2H5zM18 0h-2v2h-2v3h2V2h2z" />
+                        <g class="claws">
+                          <path
+                            fill="#13416a"
+                            d="M1 9h5v6H4v2H1v-2h1v-4H1zm7 4h3v4H7v-2h1zm6 0h3v2h1v2h-4zm5-4h4v2h-1v4h1v2h-3v-2h-1z"
+                          />
+                          <path fill="#72f4e7" d="M2 10h2v4H2zm6 5h2v1H8zm7 0h2v1h-2zm5-5h2v4h-2z" />
+                        </g>
+                        <g class="shell">
+                          <path fill="#111b3f" d="M7 3h10v2h2v2h2v6h-2v2H5v-2H3V7h2V5h2z" />
+                          <path fill="#168b9c" d="M7 4h10v2h2v2h1v4h-2v2H6v-2H4V8h1V6h2z" />
+                          <path fill="#51ead2" d="M7 4h9v1h2v3h1v4H6V7h1z" />
+                          <path fill="#cefaff" d="M8 4h7v1H9v1H7V5h1z" />
+                          <path fill="#15304c" d="M10 7h2v4h-2zM16 7h2v4h-2z" />
+                          <path fill="#ff77a3" d="M8 10h2v1H8zm10 0h2v1h-2z" />
+                        </g></svg
+                    ></span>
+                    <span class="speech" aria-hidden="true">Shoot me!</span>
+                  </button>
                 </div>
-
-                <div class="portrait-frame">
-
-                    <img src="assets/profile.jpg"
-                        alt="Portrait of Trushant Rathod"
-                        width="469"
-                        height="532"
-                        fetchpriority="high">
-
-                    <span class="portrait-corner"
-                        aria-hidden="true"></span>
-
-                    <span class="portrait-index" aria-hidden="true">
-                        TR<span>26</span>
-                    </span>
-
+              </div>
+              <div class="mini trend">
+                <div class="demo-row"><span>Subscribers</span><span class="status">Sample</span></div>
+                <div class="analytics">
+                  <div><strong class="demo-number">15,042</strong><small class="delta">+82 today</small></div>
+                  <svg viewBox="0 0 152 56" role="img" aria-label="Illustrative subscriber growth">
+                    <defs>
+                      <linearGradient id="fill-chart" x1="0" y1="0" x2="0" y2="1">
+                        <stop stop-color="#49c7fa" stop-opacity=".5" />
+                        <stop offset="1" stop-color="#49c7fa" stop-opacity=".03" />
+                      </linearGradient>
+                    </defs>
+                    <path d="M0 9H152M0 29H152M0 49H152" stroke="#c8ecff40" stroke-dasharray="3 5" />
+                    <path
+                      d="M2 47L15 40L31 44L48 24L58 25L69 17L82 27L98 21L113 22L128 10L138 15L149 5V54H2Z"
+                      fill="url(#fill-chart)"
+                    />
+                    <path
+                      class="line"
+                      d="M2 47L15 40L31 44L48 24L58 25L69 17L82 27L98 21L113 22L128 10L138 15L149 5"
+                      pathLength="1"
+                      fill="none"
+                      stroke="#70dbff"
+                      stroke-linejoin="round"
+                      stroke-width="2.6"
+                    />
+                    <circle cx="149" cy="5" r="3" fill="#fff" />
+                  </svg>
                 </div>
-
-                <div class="portrait-caption">
-
-                    <span>
-                        <strong>Trushant Rathod</strong>
-                        <small>B.E. Computer Engineering</small>
-                    </span>
-
-                    <span class="portrait-cross"
-                        aria-hidden="true">✳</span>
-
-                </div>
-
+              </div>
             </div>
-
-            <div class="scroll-cue" aria-hidden="true">
-                <span class="scroll-mouse"><i></i></span>
-                Scroll to explore
+            <div class="project-body">
+              <div class="card-top">
+                <h3>SocialDash</h3>
+                <span>Full-stack</span>
+              </div>
+              <div class="project-copy">
+                <p>
+                  Creators can track subscriber growth, views and progress toward their next milestone in one
+                  YouTube dashboard. The charts update every two seconds without reloading the page.
+                </p>
+                <p>
+                  I connected React to a FastAPI backend and secured each API route with Firebase
+                  Authentication. Separate workspaces let creators switch channels without mixing their data.
+                </p>
+              </div>
+              <ul class="chips" aria-label="Core technologies">
+                <li>
+                  <img
+                    src="assets/logos/react.svg"
+                    class="logo logo-react"
+                    width="17"
+                    height="17"
+                    alt=""
+                    loading="lazy"
+                  />React.js
+                </li>
+                <li>
+                  <img
+                    src="assets/logos/fastapi.svg"
+                    class="logo logo-fastapi"
+                    width="17"
+                    height="17"
+                    alt=""
+                    loading="lazy"
+                  />FastAPI
+                </li>
+                <li>
+                  <img
+                    src="assets/logos/firebase.svg"
+                    class="logo logo-firebase"
+                    width="17"
+                    height="17"
+                    alt=""
+                    loading="lazy"
+                  />Firebase Auth
+                </li>
+              </ul>
+              <div class="project-actions">
+                <a
+                  class="live-link"
+                  href="https://socialdash-app.netlify.app/"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="Visit SocialDash website"
+                  ><svg class="ico ico-globe" aria-hidden="true" focusable="false">
+                    <use href="#i-globe"></use>
+                  </svg>
+                  Live site</a
+                >
+                <a
+                  href="https://github.com/trushantrathod/SocialDash"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="View SocialDash source on GitHub"
+                  ><svg class="ico ico-s-github" aria-hidden="true" focusable="false">
+                    <use href="#i-s-github"></use>
+                  </svg>
+                  Source code</a
+                >
+              </div>
             </div>
-
-            <!-- ACHIEVEMENT COUNTERS -->
-
-            <div class="proof-strip entrance" style="--i:5">
-
-                <div>
-                    <strong data-count="1000">1000+</strong>
-                    <span>LeetCode problems solved</span>
+          </article>
+          <article class="project panel" data-id="certichain" data-reveal>
+            <div class="scene" aria-label="Illustrative demo of CertiChain">
+              <div class="showcase-art" aria-hidden="true">
+                <div class="stage">
+                  <img
+                    class="backplate"
+                    src="assets/art/citadel.webp"
+                    alt=""
+                    loading="lazy"
+                    width="1000"
+                    height="561"
+                  />
+                  <svg class="motion-layer" viewBox="0 0 834 468">
+                    <defs>
+                      <clipPath id="shield-mask">
+                        <path
+                          d="M417 7L547 65L542 138L532 182L513 225L480 265L418 304L355 265L323 226L303 182L292 137L288 65Z"
+                        />
+                      </clipPath>
+                    </defs>
+                    <g class="floating-shield">
+                      <ellipse class="orbit-dash" cx="417" cy="180" rx="201" ry="56" stroke="#ffe3ff" />
+                      <image
+                        href="assets/art/certichain.webp"
+                        clip-path="url(#shield-mask)"
+                        width="834"
+                        height="468"
+                      />
+                      <path
+                        class="check-flash"
+                        d="M371 144L414 185L475 113"
+                        stroke="#fff"
+                        stroke-width="19"
+                        fill="none"
+                      />
+                    </g>
+                  </svg>
                 </div>
-
-                <div>
-                    <strong data-count="1976">1976</strong>
-                    <span>LeetCode peak rating · Knight</span>
+              </div>
+              <div class="actor">
+                <div class="player-run">
+                  <button
+                    type="button"
+                    class="pixel-target pilot"
+                    aria-label="Shoot the CertiChain astronaut"
+                    style="--cue: 0.45s"
+                  >
+                    <span class="pixel-art" aria-hidden="true"
+                      ><svg
+                        class="scout sprite"
+                        viewBox="0 0 26 30"
+                        aria-hidden="true"
+                        shape-rendering="crispEdges"
+                      >
+                        <g class="foot back"><use href="#i-boot" x="13" y="24" width="8" height="6" /></g>
+                        <g class="pack">
+                          <path fill="#1c103e" d="M1 16h6v-1h12v3h4v6h-4v2H5v-2H1z" />
+                          <path fill="#8150dc" d="M2 17h5v6H2z" />
+                          <path fill="#b794ff" d="M7 16h11v3h4v4h-5v2H7z" />
+                          <path fill="#f1edff" d="M9 17h8v4H9zM18 19h3v2h-3z" />
+                          <path fill="#403b7f" d="M9 21h8v2H9z" />
+                          <path fill="#40f5f9" d="M13 19h3v3h-3z" />
+                        </g>
+                        <g class="foot near"><use href="#i-boot" x="6" y="24" width="8" height="6" /></g>
+                        <g class="sleeve">
+                          <path fill="#191137" d="M5 16h6v7H5z" />
+                          <path fill="#e9dbff" d="M6 17h4v3H6z" />
+                          <path fill="#9160e0" d="M6 20h4v2H6z" />
+                        </g>
+                        <g class="visor"><use href="#i-helm" x="4" y="0" width="20" height="18" /></g></svg
+                    ></span>
+                    <span class="speech" aria-hidden="true">Shoot me!</span>
+                  </button>
                 </div>
-
-                <div>
-                    <strong>IEEE</strong>
-                    <span>Published research · 2026</span>
+              </div>
+              <div class="mini verify">
+                <div class="demo-row"><span>Certificate check</span><span class="status">Sample</span></div>
+                <div class="scan">
+                  <span class="seal"
+                    ><svg class="ico ico-shield-check" aria-hidden="true" focusable="false">
+                      <use href="#i-shield-check"></use></svg
+                  ></span>
+                  <div><small>TR-IC3ET-026</small><strong class="verdict">Verified</strong></div>
+                  <div class="steps"><i></i><i></i><i></i></div>
                 </div>
-
-                <div>
-                    <strong data-count="3">03</strong>
-                    <span>Selected engineering projects</span>
-                </div>
-
+              </div>
             </div>
-
-        </section>
-
-        <!-- ==========================================
-             PROJECTS
-        =========================================== -->
-
-        <section id="projects" class="shell section"
-            aria-labelledby="projects-title">
-
-            <div class="section-head" data-reveal>
-
-                <div>
-
-                    <span class="eyebrow">
-                        <span>01</span> / PORTFOLIO
-                    </span>
-
-                    <h2 id="projects-title">
-                        Selected work<span class="accent">.</span>
-                    </h2>
-
-                </div>
-
-                <p>AI, real-time web and decentralized systems.</p>
-
+            <div class="project-body">
+              <div class="card-top">
+                <h3>CertiChain</h3>
+                <span>Web3</span>
+              </div>
+              <div class="project-copy">
+                <p>
+                  A recruiter can check a certificate by entering its ID or uploading a file. CertiChain
+                  compares the file’s digital fingerprint with its Ethereum record and shows whether the
+                  issuer has revoked it.
+                </p>
+                <p>
+                  I built separate workflows for admins and uploaders. Issuers sign in with Firebase,
+                  authorize their wallet with MetaMask and store certificates on IPFS.
+                </p>
+              </div>
+              <ul class="chips" aria-label="Core technologies">
+                <li>
+                  <img
+                    src="assets/logos/nodejs.svg"
+                    class="logo logo-nodejs"
+                    width="17"
+                    height="17"
+                    alt=""
+                    loading="lazy"
+                  />Node.js
+                </li>
+                <li>
+                  <img
+                    src="assets/logos/ethereum.svg"
+                    class="logo logo-ethereum"
+                    width="17"
+                    height="17"
+                    alt=""
+                    loading="lazy"
+                  />Ethereum
+                </li>
+                <li>
+                  <img
+                    src="assets/logos/ipfs.svg"
+                    class="logo logo-ipfs"
+                    width="17"
+                    height="17"
+                    alt=""
+                    loading="lazy"
+                  />IPFS
+                </li>
+              </ul>
+              <div class="project-actions">
+                <a
+                  class="live-link"
+                  href="https://blockchain-certificate-verification2.netlify.app/"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="Visit CertiChain website"
+                  ><svg class="ico ico-globe" aria-hidden="true" focusable="false">
+                    <use href="#i-globe"></use>
+                  </svg>
+                  Live site</a
+                >
+                <a
+                  href="https://github.com/trushantrathod/Blockchain-Verification-System"
+                  target="_blank"
+                  rel="noopener"
+                  aria-label="View CertiChain source on GitHub"
+                  ><svg class="ico ico-s-github" aria-hidden="true" focusable="false">
+                    <use href="#i-s-github"></use>
+                  </svg>
+                  Source code</a
+                >
+              </div>
             </div>
-
-            <!-- CONSCIA -->
-
-            <article class="project featured" data-reveal>
-
-                <div class="project-visual visual-conscia"
-                    aria-label="Illustration of Conscia's review analysis pipeline">
-
-                    <div class="visual-top">
-
-                        <span>
-                            <span class="visual-dot"></span>
-                            CONSCIA / NLP ENGINE
-                        </span>
-
-                        <span>01 — AI</span>
-
-                    </div>
-
-                    <div class="conscia-layout">
-
-                        <div class="diagram-review">
-
-                            <span class="diagram-label">01 / INPUT</span>
-
-                            <div class="quote-mark">“</div>
-
-                            <p>“Less plastic, durable packaging.”</p>
-
-                            <div class="text-lines">
-                                <i></i>
-                                <i></i>
-                                <i></i>
-                            </div>
-
-                            <span class="mini-tag">TF-IDF features</span>
-
-                        </div>
-
-                        <div class="diagram-connector">
-                            <span></span>
-                            <span>→</span>
-                        </div>
-
-                        <div class="diagram-scores">
-
-                            <span class="diagram-label">
-                                02 / ETHICAL SIGNALS
-                            </span>
-
-                            <div class="score-row">
-                                <span>Environment</span>
-                                <i style="--bar:0.82"></i>
-                            </div>
-
-                            <div class="score-row">
-                                <span>Labor rights</span>
-                                <i style="--bar:0.65"></i>
-                            </div>
-
-                            <div class="score-row">
-                                <span>Animal welfare</span>
-                                <i style="--bar:0.75"></i>
-                            </div>
-
-                            <div class="score-row">
-                                <span>Governance</span>
-                                <i style="--bar:0.58"></i>
-                            </div>
-
-                            <span class="mini-tag">LIME + Gemini</span>
-
-                        </div>
-
-                    </div>
-
-                    <div class="visual-bottom">
-                        <span>Teacher–student model · Explainable AI</span>
-                        <span>Sample analysis · simulated</span>
-                    </div>
-
+          </article>
+        </div>
+      </section>
+      <section id="journey" class="wrap section" aria-labelledby="journey-title">
+        <header class="section-bar" data-reveal>
+          <h2 id="journey-title">
+            <svg class="ico" aria-hidden="true"><use href="#i-briefcase" /></svg>My journey
+          </h2>
+          <div class="rule"></div>
+        </header>
+        <div class="timeline panel" data-reveal>
+          <ol>
+            <li>
+              <h3>Experience</h3>
+              <span class="timeline-icon"
+                ><svg class="ico ico-briefcase" aria-hidden="true" focusable="false">
+                  <use href="#i-briefcase"></use></svg
+              ></span>
+              <time>Dec 2023 – Jan 2024</time>
+              <h4>Web Developer Intern</h4>
+              <div>CodSoft</div>
+              <p>
+                Built responsive React interfaces, connected a chatbot to asynchronous APIs, and handled
+                errors in the user interface.
+              </p>
+            </li>
+            <li>
+              <h3>Education</h3>
+              <span class="timeline-icon"
+                ><svg class="ico ico-graduation-cap" aria-hidden="true" focusable="false">
+                  <use href="#i-graduation-cap"></use></svg
+              ></span>
+              <time>Jul 2022 – Jun 2026</time>
+              <h4>B.E. in Computer Engineering</h4>
+              <div>University of Mumbai</div>
+              <p>Vidyavardhini’s College of Engineering and Technology</p>
+              <b>CGPA 7.75 / 10</b>
+            </li>
+          </ol>
+        </div>
+        <div id="coding" aria-labelledby="coding-title">
+          <h3 id="coding-title" data-reveal>
+            <svg class="ico" aria-hidden="true"><use href="#i-p-code" /></svg>Competitive programming
+          </h3>
+          <div class="profiles" aria-label="Competitive programming profiles">
+            <article class="profile panel" data-reveal>
+              <svg class="ico ico-s-leetcode" aria-hidden="true" focusable="false">
+                <use href="#i-s-leetcode"></use>
+              </svg>
+              <div>
+                <h3>LeetCode</h3>
+                <p>@trushantrathod</p>
+              </div>
+              <a
+                class="profile-link"
+                href="https://leetcode.com/u/trushantrathod/"
+                target="_blank"
+                rel="noopener"
+                aria-label="View LeetCode profile"
+                >Profile</a
+              >
+              <div class="score-row">
+                <div class="score-line">
+                  <span><strong>800+</strong>Problems solved</span>
                 </div>
-
-                <div class="project-content">
-
-                    <div class="project-meta">
-                        <span>01 / APPLIED AI</span>
-                        <span class="project-note">IEEE research</span>
-                    </div>
-
-                    <h3>Conscia</h3>
-
-                    <p class="project-subtitle">
-                        An AI-powered ethical shopping companion.
-                    </p>
-
-                    <p>
-                        Review analysis, four ethical scores and
-                        explainable predictions.
-                    </p>
-
-                    <div class="project-highlight">
-
-                        <strong>91.5%</strong>
-
-                        <span>
-                            Classification accuracy<br>
-                            reported in the IEEE paper
-                        </span>
-
-                    </div>
-
-                    <ul class="tags" aria-label="Technologies">
-                        <li>React</li>
-                        <li>Flask</li>
-                        <li>TensorFlow</li>
-                        <li>TF-IDF</li>
-                        <li>LIME</li>
-                        <li>Gemini</li>
-                    </ul>
-
-                    <div class="project-links">
-
-                        <a href="https://consciashop.netlify.app/"
-                            target="_blank" rel="noopener">
-                            Live site ↗
-                        </a>
-
-                        <a href="https://github.com/trushantrathod/Conscia-Trained"
-                            target="_blank" rel="noopener">
-                            Source code ↗
-                        </a>
-
-                    </div>
-
+                <div class="visitor">
+                  <svg aria-hidden="true" class="sprite" viewBox="0 0 42 36" shape-rendering="crispEdges">
+                    <use href="#i-coding-bot" />
+                  </svg>
                 </div>
-
-                <details class="case-study">
-
-                    <summary>
-                        <span>Engineering case study</span>
-                        <span class="details-icon" aria-hidden="true"></span>
-                    </summary>
-
-                    <div class="case-body">
-
-                        <div>
-                            <h4>The problem</h4>
-                            <p>
-                                Generic sentiment misses ethical concerns.
-                                Manual annotation is expensive.
-                            </p>
-                        </div>
-
-                        <div>
-                            <h4>The approach</h4>
-                            <p>
-                                Lexicon teacher → TF-IDF → Keras student
-                                → LIME and Gemini.
-                            </p>
-                        </div>
-
-                        <div>
-                            <h4>Engineering considerations</h4>
-                            <p>
-                                Review-derived scores are signals,
-                                not independent certification.
-                            </p>
-                        </div>
-
-                    </div>
-
-                </details>
-
+              </div>
             </article>
-
-            <div class="project-grid">
-
-                <!-- SOCIALDASH -->
-
-                <article class="project" data-reveal>
-
-                    <div class="project-visual visual-social"
-                        aria-label="Illustrative analytics chart, not live application data">
-
-                        <div class="visual-top">
-
-                            <span>
-                                <span class="visual-dot"></span>
-                                SOCIALDASH / ANALYTICS
-                            </span>
-
-                            <span>02 — WEB</span>
-
-                        </div>
-
-                        <div class="chart-panel">
-
-                            <div class="chart-header">
-
-                                <div>
-                                    <small>Growth overview</small>
-                                    <strong>Growth metrics</strong>
-                                </div>
-
-                                <span class="mini-tag">
-                                    <span class="visual-dot"></span>
-                                    Demo
-                                </span>
-
-                            </div>
-
-                            <svg class="chart"
-                                viewBox="0 0 440 145"
-                                role="img"
-                                aria-label="Illustrative rising trend line">
-
-                                <defs>
-                                    <linearGradient id="chartFill"
-                                        x1="0" y1="0" x2="0" y2="1">
-
-                                        <stop stop-color="#83aef0"
-                                            stop-opacity=".25"/>
-
-                                        <stop offset="1"
-                                            stop-color="#83aef0"
-                                            stop-opacity="0"/>
-
-                                    </linearGradient>
-                                </defs>
-
-                                <path d="M0 25H440M0 65H440M0 105H440M0 144H440"
-                                    fill="none"
-                                    opacity=".15"
-                                    stroke="currentColor"
-                                    stroke-dasharray="4 5"/>
-
-                                <path
-                                    d="M0 121 35 112 70 117 105 90 140 98 175 70 210 80 245 55 280 64 315 30 350 42 385 20 440 5V145H0Z"
-                                    fill="url(#chartFill)"/>
-
-                                <path class="chart-line"
-                                    d="M0 121 35 112 70 117 105 90 140 98 175 70 210 80 245 55 280 64 315 30 350 42 385 20 440 5"
-                                    fill="none"
-                                    stroke="#9ebef4"
-                                    stroke-linecap="round"
-                                    stroke-linejoin="round"
-                                    stroke-width="3"/>
-
-                                <circle cx="440" cy="5"
-                                    r="4" fill="#f0f5ff"/>
-
-                            </svg>
-
-                            <div class="chart-footer">
-                                <span>Growth</span>
-                                <span>Velocity</span>
-                                <span>Milestones</span>
-                            </div>
-
-                        </div>
-
-                        <div class="visual-bottom">
-                            <span>React · FastAPI · MongoDB</span>
-                            <span>Sample data · simulated</span>
-                        </div>
-
-                    </div>
-
-                    <div class="project-content">
-
-                        <div class="project-meta">
-                            <span>02 / FULL STACK</span>
-                            <span>Real-time analytics</span>
-                        </div>
-
-                        <h3>SocialDash</h3>
-
-                        <p class="project-subtitle">
-                            A live social media analytics platform.
-                        </p>
-
-                        <p>
-                            Live growth metrics, milestones and
-                            authenticated dashboards.
-                        </p>
-
-                        <ul class="tags">
-                            <li>React</li>
-                            <li>FastAPI</li>
-                            <li>MongoDB</li>
-                            <li>Firebase</li>
-                        </ul>
-
-                        <div class="project-links">
-
-                            <a href="https://socialdash-app.netlify.app/"
-                                target="_blank" rel="noopener">
-                                Live site ↗
-                            </a>
-
-                            <a href="https://github.com/trushantrathod/SocialDash"
-                                target="_blank" rel="noopener">
-                                Source code ↗
-                            </a>
-
-                        </div>
-
-                    </div>
-
-                    <details class="case-study">
-
-                        <summary>
-                            <span>Engineering case study</span>
-                            <span class="details-icon"
-                                aria-hidden="true"></span>
-                        </summary>
-
-                        <div class="case-body">
-
-                            <div>
-                                <h4>Architecture</h4>
-                                <p>
-                                    React dashboard → FastAPI → MongoDB;
-                                    Firebase handles authentication.
-                                </p>
-                            </div>
-
-                            <div>
-                                <h4>Engineering considerations</h4>
-                                <p>
-                                    Refresh charts without reloads and
-                                    manage asynchronous requests.
-                                </p>
-                            </div>
-
-                        </div>
-
-                    </details>
-
-                </article>
-
-                <!-- BLOCKCHAIN CERTIFICATE VERIFICATION -->
-
-                <article class="project" data-reveal>
-
-                    <div class="project-visual visual-chain"
-                        aria-label="Illustration of document hashing and blockchain verification">
-
-                        <div class="visual-top">
-
-                            <span>
-                                <span class="visual-dot"></span>
-                                CERTIFICATE / TRUST LAYER
-                            </span>
-
-                            <span>03 — WEB3</span>
-
-                        </div>
-
-                        <div class="chain-layout">
-
-                            <div class="chain-node">
-
-                                <svg viewBox="0 0 32 32"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="1.5"
-                                    aria-hidden="true">
-
-                                    <path d="M8 3h11l6 6v20H8zM19 3v7h6M12 15h9M12 20h9"/>
-
-                                </svg>
-
-                                <strong>Document</strong>
-                                <small>SHA-256</small>
-
-                            </div>
-
-                            <span class="chain-arrow">→</span>
-
-                            <div class="chain-node chain-middle">
-
-                                <svg viewBox="0 0 32 32"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="1.5"
-                                    aria-hidden="true">
-
-                                    <path d="M16 2 27 9v14l-11 7-11-7V9zM5 9l11 7 11-7M16 16v14"/>
-
-                                </svg>
-
-                                <strong>On-chain</strong>
-                                <small>Ethereum</small>
-
-                            </div>
-
-                            <span class="chain-arrow">→</span>
-
-                            <div class="chain-node">
-
-                                <svg viewBox="0 0 32 32"
-                                    fill="none"
-                                    stroke="currentColor"
-                                    stroke-width="1.5"
-                                    aria-hidden="true">
-
-                                    <path d="m16 3 11 4v9c0 6-11 13-11 13S5 22 5 16V7zM10 16l4 4 8-9"/>
-
-                                </svg>
-
-                                <strong>Verify</strong>
-                                <small>Hash match</small>
-
-                            </div>
-
-                        </div>
-
-                        <div class="hash-line">
-                            <span>IPFS · Off-chain document storage</span>
-                            <span>Sample hash pending</span>
-                        </div>
-
-                        <div class="visual-bottom">
-                            <span>Ethereum · Solidity · IPFS</span>
-                            <span>Sample verification · simulated</span>
-                        </div>
-
-                    </div>
-
-                    <div class="project-content">
-
-                        <div class="project-meta">
-                            <span>03 / WEB3 &amp; SECURITY</span>
-                            <span>Verification</span>
-                        </div>
-
-                        <h3>Certificate Verification</h3>
-
-                        <p class="project-subtitle">
-                            A decentralized credential verification system.
-                        </p>
-
-                        <p>
-                            Tamper detection, certificate issuance
-                            and revocation on Ethereum.
-                        </p>
-
-                        <ul class="tags">
-                            <li>React</li>
-                            <li>Node.js</li>
-                            <li>Solidity</li>
-                            <li>IPFS</li>
-                            <li>MetaMask</li>
-                        </ul>
-
-                        <div class="project-links">
-
-                            <a href="https://blockchain-certificate-verification2.netlify.app/"
-                                target="_blank" rel="noopener">
-                                Live site ↗
-                            </a>
-
-                            <a href="https://github.com/trushantrathod/Certificate-Verification-using-Blockchain"
-                                target="_blank" rel="noopener">
-                                Source code ↗
-                            </a>
-
-                        </div>
-
-                    </div>
-
-                    <details class="case-study">
-
-                        <summary>
-                            <span>Engineering case study</span>
-                            <span class="details-icon"
-                                aria-hidden="true"></span>
-                        </summary>
-
-                        <div class="case-body">
-
-                            <div>
-                                <h4>Architecture</h4>
-                                <p>
-                                    SHA-256 → Ethereum Sepolia;
-                                    documents stored on IPFS.
-                                </p>
-                            </div>
-
-                            <div>
-                                <h4>Engineering considerations</h4>
-                                <p>
-                                    Hash matching, duplicate detection,
-                                    revocation and wallet authorization.
-                                </p>
-                            </div>
-
-                        </div>
-
-                    </details>
-
-                </article>
-
-            </div>
-
-        </section>
-
-        <!-- ==========================================
-             ABOUT AND TECHNICAL SKILLS
-        =========================================== -->
-
-        <section id="about" class="about-section"
-            aria-labelledby="about-title">
-
-            <div class="shell section about-inner">
-
-                <div data-reveal>
-
-                    <span class="eyebrow">
-                        <span>02</span> / ABOUT ME
-                    </span>
-
-                    <h2 id="about-title">
-                        An engineer<br>
-                        by <em>curiosity.</em>
-                    </h2>
-
-                    <p class="lead">
-                        I like solving hard problems and making
-                        the result simple to use.
-                    </p>
-
-                    <p>
-                        Computer Engineering graduate, University of Mumbai.
-                        Interested in AI, full-stack systems and
-                        competitive programming.
-                    </p>
-
-                    <a class="text-link" href="#contact">
-                        Let's connect ↗
-                    </a>
-
+            <article class="profile panel" data-reveal>
+              <svg class="ico ico-s-codeforces" aria-hidden="true" focusable="false">
+                <use href="#i-s-codeforces"></use>
+              </svg>
+              <div>
+                <h3>Codeforces</h3>
+                <p>Specialist</p>
+              </div>
+              <a
+                class="profile-link"
+                href="https://codeforces.com/profile/trushantrathod"
+                target="_blank"
+                rel="noopener"
+                aria-label="View Codeforces profile"
+                >Profile</a
+              >
+              <div class="score-row">
+                <div class="score-line">
+                  <span><strong>1,461</strong>Peak rating</span>
                 </div>
-
-                <div class="skills" data-reveal>
-
-                    <div class="skills-head">
-                        <h3>Technical toolkit</h3>
-                        <span>LANGUAGES / SYSTEMS / TOOLS</span>
-                    </div>
-
-                    <div class="skill-row">
-
-                        <h4>Languages</h4>
-
-                        <p class="skill-chips">
-                            <span>C</span>
-                            <span>C++</span>
-                            <span>Python</span>
-                            <span>Java</span>
-                            <span>JavaScript</span>
-                            <span>TypeScript</span>
-                            <span>SQL</span>
-                        </p>
-
-                    </div>
-
-                    <div class="skill-row">
-
-                        <h4>Frontend &amp; backend</h4>
-
-                        <p class="skill-chips">
-                            <span>React</span>
-                            <span>Next.js</span>
-                            <span>Node.js</span>
-                            <span>Express</span>
-                            <span>FastAPI</span>
-                            <span>Flask</span>
-                            <span>REST APIs</span>
-                            <span>Tailwind CSS</span>
-                        </p>
-
-                    </div>
-
-                    <div class="skill-row">
-
-                        <h4>AI &amp; machine learning</h4>
-
-                        <p class="skill-chips">
-                            <span>TensorFlow</span>
-                            <span>Keras</span>
-                            <span>Scikit-learn</span>
-                            <span>NLP</span>
-                            <span>LLMs</span>
-                            <span>RAG</span>
-                            <span>LangChain</span>
-                        </p>
-
-                    </div>
-
-                    <div class="skill-row">
-
-                        <h4>Data &amp; infrastructure</h4>
-
-                        <p class="skill-chips">
-                            <span>PostgreSQL</span>
-                            <span>MySQL</span>
-                            <span>MongoDB</span>
-                            <span>Firebase</span>
-                            <span>AWS</span>
-                            <span>Docker</span>
-                            <span>Git</span>
-                            <span>CI/CD</span>
-                        </p>
-
-                    </div>
-
-                    <div class="skill-row">
-
-                        <h4>Engineering fundamentals</h4>
-
-                        <p class="skill-chips">
-                            <span>Data structures</span>
-                            <span>Algorithms</span>
-                            <span>OOP</span>
-                            <span>API design</span>
-                        </p>
-
-                    </div>
-
+                <div class="visitor">
+                  <svg aria-hidden="true" class="sprite" viewBox="0 0 42 36" shape-rendering="crispEdges">
+                    <use href="#i-flag-bot" />
+                  </svg>
                 </div>
-
-            </div>
-
-        </section>
-
-        <!-- ==========================================
-             RESEARCH
-        =========================================== -->
-
-        <section id="research" class="shell section"
-            aria-labelledby="research-title">
-
-            <div class="section-head" data-reveal>
-
-                <div>
-
-                    <span class="eyebrow">
-                        <span>03</span> / RESEARCH
-                    </span>
-
-                    <h2 id="research-title">
-                        Beyond the code<span class="accent">.</span>
-                    </h2>
-
-                </div>
-
-                <p>Published work in explainable AI.</p>
-
-            </div>
-
-            <article class="research-card" data-reveal>
-
-                <div class="paper-art" aria-hidden="true">
-
-                    <div class="paper-sheet">
-
-                        <div class="paper-journal">
-                            IC3ET 2026 <span>IEEE</span>
-                        </div>
-
-                        <div class="paper-heading">
-                            Conscia: An AI-Powered<br>
-                            Ethical Shopping
-                        </div>
-
-                        <div class="paper-authors">
-                            Research paper · 2026
-                        </div>
-
-                        <div class="paper-cols">
-
-                            <div>
-
-                                <b>Abstract</b>
-                                <i></i><i></i><i></i><i></i>
-
-                                <b>Methodology</b>
-                                <i></i><i></i><i></i><i></i>
-
-                            </div>
-
-                            <div>
-
-                                <b>Architecture</b>
-
-                                <div class="paper-flow">
-                                    <span>TF-IDF</span>
-                                    ↓
-                                    <span>Student</span>
-                                    ↓
-                                    <span>XAI</span>
-                                </div>
-
-                                <i></i><i></i>
-
-                            </div>
-
-                        </div>
-
-                        <div class="paper-footer">
-                            INTERNATIONAL CONFERENCE · IC3ET
-                        </div>
-
-                    </div>
-
-                </div>
-
-                <div class="research-copy">
-
-                    <span class="eyebrow">
-                        PUBLISHED &amp; PRESENTED · FEB 2026
-                    </span>
-
-                    <h3>Conscia: An AI-Powered Ethical Shopping</h3>
-
-                    <p>
-                        Co-authored and presented at IEEE IC3ET 2026.
-                        Teacher–student learning, explainable AI
-                        and ethical product analysis.
-                    </p>
-
-                    <a class="doi"
-                        href="https://doi.org/10.1109/IC3ET64989.2026.11467486"
-                        target="_blank" rel="noopener">
-
-                        DOI: 10.1109/IC3ET64989.2026.11467486 ↗
-
-                    </a>
-
-                    <div class="project-links">
-
-                        <a href="assets/conscia-paper.pdf"
-                            target="_blank" rel="noopener">
-                            Read paper ↗
-                        </a>
-
-                        <a href="assets/certificate.pdf"
-                            target="_blank" rel="noopener">
-                            Presentation certificate ↗
-                        </a>
-
-                    </div>
-
-                </div>
-
+              </div>
             </article>
-
-        </section>
-
-        <!-- ==========================================
-             EXPERIENCE AND EDUCATION
-        =========================================== -->
-
-        <section id="experience"
-            class="shell section experience-section"
-            aria-labelledby="experience-title">
-
-            <div class="section-head" data-reveal>
-
-                <div>
-
-                    <span class="eyebrow">
-                        <span>04</span> / BACKGROUND
-                    </span>
-
-                    <h2 id="experience-title">
-                        Experience &amp; education<span class="accent">.</span>
-                    </h2>
-
+            <article class="profile panel" data-reveal>
+              <svg class="ico ico-s-codechef" aria-hidden="true" focusable="false">
+                <use href="#i-s-codechef"></use>
+              </svg>
+              <div>
+                <h3>CodeChef</h3>
+                <p>3 stars · 1,652 peak</p>
+              </div>
+              <a
+                class="profile-link"
+                href="https://www.codechef.com/users/trushantrathod"
+                target="_blank"
+                rel="noopener"
+                aria-label="View CodeChef profile"
+                >Profile</a
+              >
+              <div class="score-row chef-scores">
+                <div class="score-line">
+                  <span><strong>1,807</strong>DSA rating</span>
+                  <span><strong>#1,388</strong>Global rank</span>
                 </div>
+                <div class="visitor">
+                  <svg aria-hidden="true" class="sprite" viewBox="0 0 44 36" shape-rendering="crispEdges">
+                    <use href="#i-chef-bot" />
+                  </svg>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
 
-                <p>Internship, education and competitive programming.</p>
-
+      <section class="wrap section" id="research" aria-labelledby="research-title">
+        <header class="section-bar" data-reveal>
+          <h2 id="research-title">
+            <svg class="ico ico-p-file-text" aria-hidden="true" focusable="false">
+              <use href="#i-p-file-text"></use>
+            </svg>
+            Research paper
+          </h2>
+          <div class="rule"></div>
+        </header>
+        <article class="publication panel" data-reveal>
+          <div class="paper-copy">
+            <div class="kicker">
+              <svg class="ico ico-award" aria-hidden="true" focusable="false">
+                <use href="#i-award"></use>
+              </svg>
+              IEEE IC3ET · February 2026
             </div>
-
-            <div class="timeline" data-reveal>
-
-                <article class="timeline-item">
-
-                    <div class="time-label">
-                        DEC 2023 — JAN 2024
-                    </div>
-
-                    <div>
-
-                        <div class="timeline-type">INTERNSHIP</div>
-
-                        <h3>Web Developer Intern</h3>
-
-                        <p class="organization">CodSoft</p>
-
-                        <p>
-                            React and Node.js interfaces ·
-                            AI chatbot integration ·
-                            asynchronous APIs and error handling.
-                        </p>
-
-                    </div>
-
-                </article>
-
-                <article class="timeline-item">
-
-                    <div class="time-label">
-                        JUL 2022 — JUN 2026
-                    </div>
-
-                    <div>
-
-                        <div class="timeline-type">EDUCATION</div>
-
-                        <h3>B.E. Computer Engineering</h3>
-
-                        <p class="organization">
-                            Vidyavardhini’s College of Engineering
-                            and Technology · University of Mumbai
-                        </p>
-
-                        <p>Computer engineering · CGPA 7.75/10.</p>
-
-                    </div>
-
-                </article>
-
+            <h3>Conscia: An AI-Powered Ethical Shopping</h3>
+            <p>
+              I co-authored and presented a paper on how product reviews can help shoppers assess ethical
+              claims. Our model scores four areas and highlights the words that influenced its predictions.
+            </p>
+            <div class="paper-stats">
+              <div><strong>91.5%</strong><span>Classification accuracy</span></div>
+              <div><strong>150 ms</strong><span>Mean inference per review</span></div>
             </div>
-
-            <div class="achievement-heading" data-reveal>
-
-                <h3>Competitive programming</h3>
-
-                <span>Problem-solving beyond coursework</span>
-
+            <div class="actions">
+              <a
+                href="https://drive.google.com/file/d/1snh3xxU_6tgvz7DzG5MEV9CCicsCURqF/view?usp=sharing"
+                class="button primary"
+                target="_blank"
+                rel="noopener"
+                ><svg class="ico ico-book-open" aria-hidden="true" focusable="false">
+                  <use href="#i-book-open"></use>
+                </svg>
+                Read paper</a
+              >
+              <a
+                href="assets/art/presentation-certificate.webp"
+                class="button glass"
+                target="_blank"
+                rel="noopener"
+                ><svg class="ico ico-award" aria-hidden="true" focusable="false">
+                  <use href="#i-award"></use>
+                </svg>
+                Certificate</a
+              >
             </div>
-
-            <div class="achievements" data-reveal>
-
-                <div>
-                    <span>LEETCODE</span>
-                    <strong>Knight</strong>
-                    <p>1976 peak rating · Top 4.22%</p>
-                </div>
-
-                <div>
-                    <span>CODEFORCES</span>
-                    <strong>Specialist</strong>
-                    <p>1461 peak rating</p>
-                </div>
-
-                <div>
-                    <span>CODECHEF</span>
-                    <strong>3 ⭐</strong>
-                    <p>1652 peak rating</p>
-                </div>
-
+            <a
+              class="doi"
+              target="_blank"
+              rel="noopener"
+              href="https://doi.org/10.1109/IC3ET64989.2026.11467486"
+              ><svg class="ico ico-link" aria-hidden="true" focusable="false"><use href="#i-link"></use></svg>
+              DOI 10.1109/IC3ET64989.2026.11467486</a
+            >
+          </div>
+          <figure class="manuscript">
+            <svg class="sprite reader" aria-hidden="true" viewBox="0 0 44 40" shape-rendering="crispEdges">
+              <use href="#i-reader" />
+            </svg>
+            <div class="paper-backing">
+              <a
+                class="paper-preview"
+                href="https://drive.google.com/file/d/1snh3xxU_6tgvz7DzG5MEV9CCicsCURqF/view?usp=sharing"
+                rel="noopener"
+                target="_blank"
+                aria-label="Read the published Conscia paper"
+              >
+                <img
+                  src="assets/art/paper.webp"
+                  alt="First page of the Conscia paper presented at IEEE IC3ET"
+                  width="719"
+                  height="930"
+                  loading="lazy"
+                />
+              </a>
             </div>
+          </figure>
+        </article>
+      </section>
 
-        </section>
-
-        <!-- ==========================================
-             CONTACT
-        =========================================== -->
-
-        <section id="contact" class="contact-section"
-            aria-labelledby="contact-title">
-
-            <div class="shell contact-inner" data-reveal>
-
-                <div>
-
-                    <span class="eyebrow">
-                        <span>05</span> / GET IN TOUCH
-                    </span>
-
-                    <h2 id="contact-title">
-                        Let's build<br>
-                        something <em>good.</em>
-                    </h2>
-
-                    <p>
-                        Open to software engineering roles
-                        and interesting projects.
-                    </p>
-
-                    <a class="button contact-button"
-                        href="mailto:trushantrathod@gmail.com">
-
-                        Say hello
-                        <span aria-hidden="true">↗</span>
-
-                    </a>
-
-                </div>
-
-                <div class="contact-links">
-
-                    <div class="email-line">
-
-                        <a href="mailto:trushantrathod@gmail.com">
-                            <small>EMAIL</small>
-                            <strong>trushantrathod@gmail.com</strong>
-                        </a>
-
-                        <button class="copy-button"
-                            id="copyEmail"
-                            type="button"
-                            aria-label="Copy email address">
-
-                            Copy
-
-                        </button>
-
-                    </div>
-
-                    <a href="https://www.linkedin.com/in/trushant-rathod-b8705b256/"
-                        target="_blank" rel="noopener">
-
-                        <span>
-                            <small>LINKEDIN</small>
-                            <strong>Connect professionally</strong>
-                        </span>
-
-                        <span>↗</span>
-
-                    </a>
-
-                    <a href="https://github.com/trushantrathod"
-                        target="_blank" rel="noopener">
-
-                        <span>
-                            <small>GITHUB</small>
-                            <strong>Explore my repositories</strong>
-                        </span>
-
-                        <span>↗</span>
-
-                    </a>
-
-                <a href="https://drive.google.com/file/d/17JISqpn5hxTqiwVGYstGDVL6738Q8JfA/view?usp=sharing"
-                    target="_blank" rel="noopener noreferrer">
-
-                    <span>
-                        <small>RÉSUMÉ</small>
-                        <strong>View or download PDF</strong>
-                    </span>
-
-                    <span>↗</span>
-
-                </a>
-
-                    <span class="sr-only"
-                        id="copyStatus"
-                        role="status"></span>
-
-                </div>
-
+      <section id="contact" class="wrap section" aria-labelledby="contact-title">
+        <div class="contact panel" data-reveal>
+          <div class="contact-copy">
+            <div class="kicker">
+              <svg class="ico ico-p-mail" aria-hidden="true" focusable="false">
+                <use href="#i-p-mail"></use>
+              </svg>
+              Contact
             </div>
-
-        </section>
-
+            <h2 id="contact-title">Let’s talk<span class="tint">.</span></h2>
+            <p>
+              I'm open to full-time software engineering roles and collaborations on full-stack and applied AI
+              projects.
+            </p>
+            <div class="email-row">
+              <a class="text-link" href="mailto:trushantrathod@gmail.com">trushantrathod@gmail.com</a>
+            </div>
+            <div class="actions">
+              <a class="button glass" href="mailto:trushantrathod@gmail.com"
+                ><img src="assets/logos/gmail.svg" alt="" class="logo" width="22" height="22" />Email</a
+              >
+              <a class="button glass" href="https://github.com/trushantrathod" target="_blank" rel="noopener"
+                ><img
+                  src="assets/logos/github.svg"
+                  class="logo logo-github"
+                  width="22"
+                  height="22"
+                  alt=""
+                />GitHub</a
+              >
+              <a
+                class="button glass"
+                href="https://www.linkedin.com/in/trushant-rathod-b8705b256/"
+                target="_blank"
+                rel="noopener"
+                ><img src="assets/logos/linkedin.svg" alt="" class="logo" width="21" height="21" />LinkedIn</a
+              >
+            </div>
+          </div>
+          <div class="room">
+            <div class="room-scene">
+              <img
+                src="assets/art/workspace.webp"
+                alt="A pixel-art desk overlooking the sunset, with a sleeping cat and a smiling computer."
+                width="834"
+                height="468"
+                loading="lazy"
+              />
+              <div class="dream" aria-hidden="true"><i>Z</i><i>z</i><i>z</i><i>z</i></div>
+              <div class="steam" aria-hidden="true"><i></i><i></i></div>
+              <div class="monitor" aria-hidden="true"></div>
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
 
-    <!-- ==========================================
-         FOOTER
-    =========================================== -->
-
-    <footer class="site-footer">
-
-        <div class="shell footer-inner">
-
-            <span>
-                © <span id="year">2026</span> Trushant Rathod
-            </span>
-
-            <span>Built with HTML, CSS &amp; JavaScript.</span>
-
-            <a href="#home">Back to top ↑</a>
-
-        </div>
-
+    <footer class="footer wrap">
+      <div class="brand">
+        <span class="brand-icon"><img src="assets/tr-favicon.svg" width="32" height="32" alt="" /></span>
+        <span class="wordmark"
+          >trushant<span class="word-dot">.</span><span class="extension">dev</span></span
+        >
+      </div>
+      <small>© <span id="year">2026</span> Trushant Rathod</small>
     </footer>
-
-</body>
-
+  </body>
 </html>
