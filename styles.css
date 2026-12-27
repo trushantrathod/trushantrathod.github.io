@@ -4752,8 +4752,7 @@ body:has(> .theme-wave) .topbar a {
     height: 4px;
   }
 }
-/* The hero paths use the open strip between columns and the horizon.
-   Below it, the same astronauts and rockets travel along section rules. */
+/* Flight lanes stay clear of the portrait, copy and section headings. */
 .flight-path {
   position: absolute;
   inset: 0;
@@ -4830,23 +4829,15 @@ body:has(> .theme-wave) .topbar a {
 .traveler .particle-fx {
   opacity: 1;
 }
-.flight-path .pilot-one {
+.flight-path [data-day="swallow"] {
   top: 42%;
   left: 48%;
   animation: crossing 23s ease-in-out -4s infinite alternate;
 }
-.flight-path .pilot-two {
+.flight-path [data-day="finch"] {
   right: 17%;
   bottom: 2%;
   animation: low-orbit 18s ease-in-out -9s infinite alternate;
-}
-.flight-path .rocket {
-  left: 14%;
-  bottom: 3%;
-  animation: launch 13s linear -5s infinite;
-}
-.flight-path .rocket .ship {
-  rotate: -9deg;
 }
 @keyframes crossing {
   0% {
@@ -4871,31 +4862,11 @@ body:has(> .theme-wave) .topbar a {
   }
 }
 @keyframes low-orbit {
-  0% {
-    transform: translate(-10cqw, -1cqh);
+  from {
+    transform: translate(-2cqw, -5px) rotate(-4deg);
   }
-  55% {
-    transform: translate(1cqw, -1.1cqh);
-  }
-  100% {
-    transform: translate(12cqw, 0);
-  }
-}
-@keyframes launch {
-  0% {
-    transform: translate(-10cqw, 2cqh) scale(0.45);
-    opacity: 0;
-  }
-  8% {
-    opacity: 1;
-  }
-  75% {
-    opacity: 1;
-  }
-  85%,
-  100% {
-    transform: translate(19cqw, -2.8cqh) scale(1);
-    opacity: 0;
+  to {
+    transform: translate(1.7cqw, 0) rotate(7deg);
   }
 }
 @keyframes zero-g {
@@ -4936,11 +4907,13 @@ body:has(> .theme-wave) .topbar a {
   top: 50%;
   translate: 0 -50%;
 }
-.rule .traveler.suit {
+.rule .traveler:is([data-day="finch"], [data-day="hummingbird"]) {
   animation: inspect-rule 21s ease-in-out infinite alternate;
 }
-.rule .traveler.rocket {
-  animation: lead-out 17s linear -3.5s infinite;
+.rule .traveler:is([data-day="eagle"], [data-day="dragon"]) {
+  left: 0;
+  right: auto;
+  animation: lead-out 13s linear -3.5s infinite;
 }
 #research .rule .traveler {
   animation-delay: -9s;
@@ -4954,21 +4927,6 @@ body:has(> .theme-wave) .topbar a {
   }
   100% {
     transform: translateX(min(0px, calc(-36cqw + 18px)));
-  }
-}
-@keyframes lead-out {
-  0% {
-    transform: translateX(min(0px, calc(-90cqw + 48px)));
-    opacity: 0;
-  }
-  9%,
-  84% {
-    opacity: 1;
-  }
-  94%,
-  100% {
-    transform: translateX(0);
-    opacity: 0;
   }
 }
 .rule .traveler:is(:focus-visible, .holding, .popped),
@@ -4986,47 +4944,32 @@ body:has(> .theme-wave) .topbar a {
   opacity: 1 !important;
 }
 @media (min-width: 741px) and (max-width: 965px) {
-  .flight-path .pilot-one {
+  .flight-path [data-day="swallow"] {
     left: 49%;
     top: 36%;
     animation-name: tablet-drift;
   }
-  .flight-path .pilot-two {
-    bottom: 1%;
-  }
-  .flight-path .rocket {
+  .flight-path [data-day="finch"] {
     bottom: 1%;
   }
 }
 @media (min-width: 966px) and (max-height: 790px) {
-  .flight-path .pilot-two {
+  .flight-path [data-day="finch"] {
     bottom: 1%;
     --craft-size: 46px;
-  }
-  .flight-path .rocket {
-    bottom: 1%;
-    --craft-size: 47px;
   }
   .retort {
     translate: 0 -40%;
   }
 }
 @media (max-width: 740px) {
-  .flight-path .pilot-one {
+  .flight-path [data-day="swallow"] {
     display: none;
   }
-  .flight-path .pilot-two {
+  .flight-path [data-day="finch"] {
     bottom: 9px;
     right: 18%;
     animation-name: tiny-orbit;
-  }
-  .flight-path .rocket {
-    bottom: 12px;
-    left: 17%;
-    animation-name: tiny-launch;
-  }
-  .flight-path .rocket .ship {
-    rotate: -3deg;
   }
   .traveler {
     --craft-size: 44px;
@@ -5037,25 +4980,10 @@ body:has(> .theme-wave) .topbar a {
 }
 @keyframes tiny-orbit {
   from {
-    transform: translate(-12cqw, -6px);
+    transform: translate(-6cqw, -6px);
   }
   to {
-    transform: translate(10cqw, 0);
-  }
-}
-@keyframes tiny-launch {
-  0% {
-    transform: translateX(-11cqw);
-    opacity: 0;
-  }
-  10%,
-  79% {
-    opacity: 1;
-  }
-  91%,
-  100% {
-    transform: translateX(24cqw);
-    opacity: 0;
+    transform: translate(5cqw, 0);
   }
 }
 @container (max-width:41px) {
@@ -5548,6 +5476,483 @@ body:has(> .theme-wave) .topbar a {
   }
 }
 
+/* The daytime sprites share the night flight lanes and interaction bounds.
+   Hold an upstroke on reduced-motion devices without hiding a wing. */
+[data-theme="light"] .landscape .comet,
+[data-theme="light"] .traveler:not(.daylight) .ship {
+  visibility: hidden;
+}
+.traveler.daylight .ship {
+  opacity: 0.96;
+  width: 100%;
+  filter: drop-shadow(0 2px 1px #32235728);
+}
+.traveler.daylight.popped .ship {
+  opacity: 0;
+}
+.traveler.daylight:hover .ship,
+.traveler.daylight:focus-visible .ship {
+  filter: drop-shadow(0 0 3px #fff) drop-shadow(0 2px 1px #32235744);
+}
+.traveler.daylight {
+  --flap: 0.54s;
+  --delay: 0s;
+}
+.sky-sprite {
+  animation: air-current 2.7s ease-in-out var(--delay) infinite alternate;
+}
+.sky-sprite .wing {
+  animation: wing-up var(--flap) steps(1, end) var(--delay) infinite;
+}
+.sky-sprite .glide {
+  opacity: 0;
+  animation-name: wing-level;
+}
+.sky-sprite .down {
+  opacity: 0;
+  animation-name: wing-down;
+}
+@keyframes wing-up {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  29% {
+    opacity: 0;
+  }
+}
+@keyframes wing-level {
+  0%,
+  49%,
+  100% {
+    opacity: 0;
+  }
+  29%,
+  75% {
+    opacity: 1;
+  }
+}
+@keyframes wing-down {
+  0%,
+  75%,
+  100% {
+    opacity: 0;
+  }
+  49% {
+    opacity: 1;
+  }
+}
+@keyframes air-current {
+  from {
+    transform: translateY(-1.5px) rotate(-3deg);
+  }
+  to {
+    transform: translateY(2px) rotate(3deg);
+  }
+}
+.daylight[data-day="dragon"] {
+  --flap: 0.88s;
+}
+.daylight[data-day="dragon"] .tail {
+  transform-origin: 17px 21px;
+  animation: swish 1.75s steps(6) infinite alternate;
+}
+@keyframes swish {
+  from {
+    transform: rotate(-14deg);
+  }
+  to {
+    transform: rotate(15deg);
+  }
+}
+.flight-path .daylight[data-day="dragon"] {
+  --craft-size: clamp(64px, 6vw, 86px);
+  height: clamp(44px, 3.7vw, 52px);
+  top: calc(var(--nav-height) + 2px);
+}
+.flight-path .daylight[data-day="dragon"] .sky-sprite {
+  animation-duration: 1.48s;
+}
+.daylight[data-day="eagle"] {
+  --flap: 3.6s;
+  --delay: -0.3s;
+}
+/* The eagle coasts between strong downstrokes. */
+.daylight[data-day="eagle"] .up {
+  animation-name: soar-up;
+}
+.daylight[data-day="eagle"] .glide {
+  animation-name: soar-level;
+}
+.daylight[data-day="eagle"] .down {
+  animation-name: soar-down;
+}
+@keyframes soar-up {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  8% {
+    opacity: 0;
+  }
+}
+@keyframes soar-level {
+  0%,
+  14%,
+  100% {
+    opacity: 0;
+  }
+  8%,
+  21% {
+    opacity: 1;
+  }
+}
+@keyframes soar-down {
+  0%,
+  21%,
+  100% {
+    opacity: 0;
+  }
+  14% {
+    opacity: 1;
+  }
+}
+.flight-path .daylight[data-day="eagle"] {
+  --craft-size: clamp(52px, 5.2vw, 74px);
+  height: clamp(44px, 4.25vw, 61px);
+}
+.daylight[data-day="hummingbird"] {
+  --flap: 0.22s;
+  --delay: -0.17s;
+}
+.daylight[data-day="hummingbird"] .sky-sprite {
+  scale: -1 1;
+}
+.daylight[data-day="swallow"] {
+  --flap: 0.49s;
+  --delay: -0.14s;
+}
+.daylight[data-day="finch"] {
+  --flap: 0.61s;
+  --delay: -0.46s;
+}
+.flight-path .daylight[data-day="finch"] .ship {
+  width: 87%;
+}
+.rule .daylight:is([data-day="dragon"], [data-day="eagle"]) {
+  width: min(100cqw, clamp(54px, 5vw, 68px));
+  height: clamp(38px, 3.75vw, 50px);
+}
+.rule .daylight[data-day="finch"] {
+  --delay: -0.21s;
+}
+.rule .daylight[data-day="dragon"] {
+  --delay: -0.56s;
+}
+/* The lower flights cross in opposite directions. Each bird banks past the
+   edge, and the two arcs have separate heights, speeds and starting points. */
+.flight-path .daylight:is([data-day="finch"], [data-day="eagle"]) {
+  left: 0;
+  right: auto;
+  animation-name: meadow-flight;
+  animation-play-state: running;
+  animation-timing-function: linear;
+  animation-iteration-count: infinite;
+  animation-direction: normal;
+}
+.flight-path .daylight[data-day="eagle"] {
+  bottom: clamp(55px, 5.4vw, 110px);
+  --arc: clamp(7px, 0.92vw, 17px);
+  animation-duration: 17s;
+  animation-delay: -1.4s;
+}
+.flight-path .daylight[data-day="finch"] {
+  bottom: clamp(35px, 3.2vw, 68px);
+  --arc: clamp(5px, 0.6vw, 11px);
+  --craft-size: clamp(38px, 3.25vw, 54px);
+  animation-duration: 13s;
+  animation-delay: -8.7s;
+}
+@keyframes meadow-flight {
+  0% {
+    transform: translate3d(-110%, 0, 0);
+  }
+  11% {
+    transform: translate3d(calc(22cqw - 84%), var(--arc), 0) rotate(4deg);
+  }
+  22% {
+    transform: translate3d(calc(44cqw - 57%), calc(-0.5 * var(--arc)), 0) rotate(-5deg);
+  }
+  34% {
+    transform: translate3d(calc(68cqw - 28%), var(--arc), 0) rotate(4deg);
+  }
+  43% {
+    transform: translate3d(calc(86cqw - 7%), calc(-1 * var(--arc)), 0) rotate(-3deg);
+  }
+  49.9% {
+    transform: translate3d(calc(100cqw + 10%), 0, 0);
+  }
+  50% {
+    transform: translate3d(calc(100cqw + 10%), 0, 0) scaleX(-1);
+  }
+  61% {
+    transform: translate3d(calc(78cqw - 16%), calc(-1 * var(--arc)), 0) scaleX(-1) rotate(-6deg);
+  }
+  73% {
+    transform: translate3d(calc(54cqw - 45%), var(--arc), 0) scaleX(-1) rotate(3deg);
+  }
+  86% {
+    transform: translate3d(calc(28cqw - 76%), calc(-0.7 * var(--arc)), 0) scaleX(-1) rotate(-4deg);
+  }
+  95% {
+    transform: translate3d(calc(10cqw - 98%), var(--arc), 0) scaleX(-1) rotate(5deg);
+  }
+  100% {
+    transform: translate3d(-110%, 0, 0) scaleX(-1);
+  }
+}
+@media (max-width: 740px) {
+  .flight-path .daylight[data-day="eagle"] {
+    animation-duration: 12s;
+    bottom: 62px;
+  }
+  .flight-path .daylight[data-day="finch"] {
+    animation-duration: 9.5s;
+    bottom: 40px;
+    animation-delay: -6.35s;
+  }
+}
+.rule .daylight:is([data-day="finch"], [data-day="eagle"], [data-day="hummingbird"]) {
+  left: 0;
+  right: auto;
+  animation: along-divider 13s linear -3.4s infinite;
+}
+.rule .daylight[data-day="hummingbird"] .sky-sprite {
+  scale: 1;
+}
+#work .rule .daylight {
+  animation-duration: 16s;
+  animation-delay: -10s;
+}
+@keyframes along-divider {
+  0% {
+    transform: translate3d(0, 0, 0);
+  }
+  22% {
+    transform: translate3d(calc(44cqw - 44%), -7px, 0) rotate(-5deg);
+  }
+  38% {
+    transform: translate3d(calc(76cqw - 76%), 3px, 0) rotate(4deg);
+  }
+  49.8% {
+    transform: translate3d(calc(100cqw - 100%), 0, 0);
+    animation-timing-function: step-end;
+  }
+  50% {
+    transform: translate3d(calc(100cqw - 100%), 0, 0) scaleX(-1);
+  }
+  71% {
+    transform: translate3d(calc(58cqw - 58%), -5px, 0) scaleX(-1) rotate(-3deg);
+  }
+  87% {
+    transform: translate3d(calc(26cqw - 26%), 3px, 0) scaleX(-1) rotate(4deg);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) scaleX(-1);
+  }
+}
+@container (max-width:420px) {
+  .rule .daylight[data-day="finch"] {
+    animation-duration: 7s;
+  }
+}
+/* The hero dragon slows as it banks at the margins, keeping its mouth
+   on screen when it breathes. The Research dragon retains its own route. */
+.flight-path .daylight[data-day="dragon"] {
+  animation: dragon-flight 12s linear -10.5s infinite;
+}
+@keyframes dragon-flight {
+  0% {
+    transform: translate3d(0, -2px, 0);
+  }
+  12.5% {
+    transform: translate3d(calc(16cqw - 16%), 2px, 0);
+  }
+  25% {
+    transform: translate3d(calc(50cqw - 50%), -2px, 0);
+  }
+  37.5% {
+    transform: translate3d(calc(84cqw - 84%), 1px, 0);
+  }
+  49.9% {
+    transform: translate3d(calc(100cqw - 100%), -1px, 0);
+    animation-timing-function: step-end;
+  }
+  50% {
+    transform: translate3d(calc(100cqw - 100%), -1px, 0) scaleX(-1);
+  }
+  62.5% {
+    transform: translate3d(calc(84cqw - 84%), 2px, 0) scaleX(-1);
+  }
+  75% {
+    transform: translate3d(calc(50cqw - 50%), -2px, 0) scaleX(-1);
+  }
+  87.5% {
+    transform: translate3d(calc(16cqw - 16%), 2px, 0) scaleX(-1);
+  }
+  100% {
+    transform: translate3d(0, -2px, 0) scaleX(-1);
+  }
+}
+.flight-path .daylight[data-day="dragon"] .ship {
+  position: relative;
+  transition:
+    transform 0.16s ease-out,
+    opacity 0.16s;
+}
+.flight-path .daylight[data-day="dragon"].breathing .ship {
+  transform: scaleX(var(--aim, 1)) rotate(24deg);
+}
+.flight-path .daylight[data-day="dragon"].breathing .ship::after {
+  content: "";
+  position: absolute;
+  top: 53%;
+  left: 94%;
+  width: 6px;
+  height: 5px;
+  background: #fff3a9;
+  box-shadow:
+    0 0 0 2px #ffac25,
+    0 0 9px 5px #ff6529;
+  animation: kindle 0.14s steps(3) infinite alternate;
+}
+@keyframes kindle {
+  from {
+    scale: 0.4;
+  }
+  to {
+    scale: 1.2;
+  }
+}
+.flight-path .daylight[data-day]:is(:focus-visible, .holding, .aimed, .popped),
+.rule .daylight[data-day]:is(:focus-visible, .holding, .aimed, .popped) {
+  animation-play-state: paused;
+}
+.flight-path .daylight:is([data-day="finch"], [data-day="eagle"]):focus-visible {
+  left: 12%;
+}
+.flight-path .daylight[data-day="finch"]:focus-visible {
+  left: 56%;
+}
+.rule .daylight[data-day]:focus-visible {
+  left: auto;
+  right: 0;
+}
+.flight-path .daylight[data-day="dragon"]:focus-visible {
+  left: 45%;
+}
+[data-motion="off"] .flight-path .daylight[data-day="eagle"] {
+  left: 8%;
+}
+[data-motion="off"] .flight-path .daylight[data-day="finch"] {
+  left: 55%;
+}
+.light-fireball {
+  position: absolute;
+  z-index: 2;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.light-fireball::before {
+  content: "";
+  position: absolute;
+  left: -7px;
+  top: -7px;
+  width: 14px;
+  height: 14px;
+  background: #fffce4;
+  box-shadow:
+    0 0 0 3px #ffcd35,
+    0 0 0 5px #ff7719,
+    0 0 12px 6px #ef501c8a;
+  clip-path: polygon(
+    0 26%,
+    24% 26%,
+    24% 0,
+    77% 0,
+    77% 20%,
+    100% 20%,
+    100% 80%,
+    77% 80%,
+    77% 100%,
+    20% 100%,
+    20% 75%,
+    0 75%
+  );
+}
+.light-fireball::after {
+  content: "";
+  position: absolute;
+  width: 47px;
+  height: 22px;
+  right: -8px;
+  top: -11px;
+  z-index: -1;
+  background: linear-gradient(90deg, #ff793711, #ff5213 48%, #ffad0e 80%, #fff286);
+  clip-path: polygon(
+    0 20%,
+    35% 19%,
+    35% 4%,
+    77% 4%,
+    77% 15%,
+    94% 15%,
+    94% 29%,
+    100% 29%,
+    100% 74%,
+    92% 74%,
+    92% 88%,
+    79% 88%,
+    79% 98%,
+    44% 98%,
+    44% 81%,
+    16% 81%,
+    16% 60%,
+    28% 60%,
+    28% 42%,
+    0 42%
+  );
+}
+.light-fireball {
+  filter: drop-shadow(0 0 5px #ff952c);
+}
+.light-fireball i {
+  position: absolute;
+  background: #ff8b1c;
+  top: -2px;
+  left: -31px;
+  width: 4px;
+  height: 4px;
+  animation: trail-sparks 0.26s linear infinite;
+}
+.light-fireball i:nth-child(2) {
+  animation-delay: -0.1s;
+  --drift: -12px;
+}
+.light-fireball i:nth-child(3) {
+  animation-delay: -0.18s;
+  --drift: 5px;
+  background: #ffca20;
+}
+@keyframes trail-sparks {
+  to {
+    transform: translate(-33px, var(--drift, 12px)) scale(0.5);
+    opacity: 0;
+  }
+}
+
 /* Avoid continuous animation on invisible sections. */
 .paused *,
 .paused *::before,
@@ -5557,9 +5962,538 @@ html[data-hidden="true"] *::before,
 html[data-hidden="true"] *::after {
   animation-play-state: paused !important;
 }
-[data-reveal].reveal {
-  animation: appear 0.5s var(--ease) backwards;
+/* The parachute collapses at touchdown. A single pass keeps the title still
+   while someone reads the page or returns to an earlier section. */
+#name,
+.section-bar h2,
+#coding-title,
+#contact-title {
+  position: relative;
 }
+[data-reveal].waiting:not(:focus-within) {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce), print {
+  [data-reveal].waiting {
+    opacity: 1;
+  }
+}
+.parachute {
+  position: absolute;
+  pointer-events: none;
+  left: 50%;
+  top: 0;
+  width: clamp(50px, 1.85em, 100px);
+  height: auto;
+  opacity: 0;
+  transform-origin: center bottom;
+  translate: -50% -97%;
+}
+#name .parachute {
+  width: clamp(85px, 1.36em, 170px);
+  left: 46%;
+}
+.identity.enter {
+  animation: none;
+}
+.identity .availability {
+  animation: appear 0.5s 0.78s var(--ease) backwards;
+}
+#name {
+  --fall: -52vh;
+  animation: drop-title 0.92s cubic-bezier(0.24, 0.76, 0.3, 1) backwards;
+}
+#name .parachute {
+  animation: canopy 0.92s linear both;
+}
+.enter.player {
+  animation: soft-enter 0.83s 0.16s var(--ease) backwards;
+}
+.enter.bio-line {
+  animation: soft-enter 0.74s 0.34s var(--ease) backwards;
+}
+[data-reveal].reveal:not(.section-bar, #coding-title) {
+  animation: soft-enter 0.74s var(--ease) var(--stagger, 0s) backwards;
+}
+.projects > :nth-child(2),
+.profiles > :nth-child(2) {
+  --stagger: 0.09s;
+}
+.projects > :nth-child(3),
+.profiles > :nth-child(3) {
+  --stagger: 0.17s;
+}
+.skills {
+  --stagger: 0.08s;
+}
+.section-bar.reveal h2,
+.contact.reveal h2,
+#coding-title.reveal {
+  --fall: -100px;
+  animation: drop-title 0.81s cubic-bezier(0.24, 0.76, 0.3, 1) backwards;
+}
+#coding-title.reveal,
+.contact.reveal h2 {
+  --fall: -48px;
+}
+.section-bar.reveal .parachute,
+.contact.reveal .parachute,
+#coding-title.reveal .parachute {
+  animation: canopy 0.81s linear both;
+}
+.section-bar.reveal .rule {
+  animation: rule-in 0.84s var(--ease) backwards;
+}
+@keyframes rule-in {
+  from {
+    opacity: 0;
+    translate: -16px 0;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+@keyframes drop-title {
+  0% {
+    transform: translate3d(-0.08em, var(--fall), 0) rotate(-3deg);
+    opacity: 0;
+  }
+  19% {
+    opacity: 1;
+  }
+  42% {
+    transform: translate3d(0.06em, -28px, 0) rotate(1deg);
+  }
+  67% {
+    transform: translate3d(0, 4px, 0) scale(1.018, 0.96);
+  }
+  82% {
+    transform: translate3d(0, -3px, 0) scale(0.995, 1.01);
+  }
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+}
+@keyframes canopy {
+  0% {
+    opacity: 0;
+    transform: scale(0.65, 0.45) rotate(9deg);
+  }
+  20% {
+    opacity: 1;
+    transform: scale(1.05, 1.08) rotate(-5deg);
+  }
+  56% {
+    opacity: 1;
+    transform: scale(1) rotate(3deg);
+  }
+  70% {
+    opacity: 0.95;
+    transform: scale(1.07, 0.68);
+  }
+  91%,
+  100% {
+    opacity: 0;
+    transform: scale(0.8, 0.12);
+  }
+}
+@keyframes soft-enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 24px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+@media (max-width: 910px) {
+  .profiles > .profile,
+  .projects > .project {
+    --stagger: 0s;
+  }
+}
+/* Keep the flight trail above the glass and clip it at the viewport. */
+.pixel-bullet,
+.pixel-impact {
+  position: fixed;
+  pointer-events: none;
+  z-index: 100;
+}
+.pixel-bullet {
+  top: -4px;
+  left: -60px;
+  height: 8px;
+  width: 60px;
+  transform-origin: 100% 50%;
+  background: linear-gradient(90deg, transparent 0%, #6cfbff77 33%, #03daff 78%, #fff 94%);
+  filter: drop-shadow(0 0 3px #3cfbff) drop-shadow(1px 1px 0 #322473);
+  will-change: transform;
+}
+.pixel-bullet::before,
+.pixel-bullet::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+.pixel-bullet::before {
+  width: 19px;
+  height: 10px;
+  top: -1px;
+  background: #fff7b8;
+  border: 2px solid #fa951e;
+  border-left: 4px solid white;
+  clip-path: polygon(
+    0 0,
+    75% 0,
+    75% 20%,
+    90% 20%,
+    90% 36%,
+    100% 36%,
+    100% 69%,
+    90% 69%,
+    90% 80%,
+    75% 80%,
+    75% 100%,
+    0 100%
+  );
+}
+.pixel-bullet::after {
+  width: 26px;
+  height: 2px;
+  background: white;
+  right: 17px;
+  top: 3px;
+  box-shadow:
+    -7px -7px #00e6ff,
+    -14px 7px #73f9ff;
+}
+.pixel-impact {
+  margin: -14px;
+  width: 28px;
+  height: 28px;
+  background: #fffddc;
+  clip-path: polygon(
+    50% 0,
+    58% 32%,
+    83% 13%,
+    69% 42%,
+    100% 50%,
+    66% 58%,
+    86% 89%,
+    56% 67%,
+    50% 100%,
+    42% 68%,
+    12% 90%,
+    31% 55%,
+    0 50%,
+    33% 42%,
+    15% 12%,
+    43% 32%
+  );
+}
+.visitor.is-hit .pep,
+.visitor.aimed .pep {
+  visibility: hidden;
+}
+.actor:has(.aimed),
+.traveler.aimed,
+.aimed .sprite,
+.aimed .sprite * {
+  animation-play-state: paused !important;
+}
+.visitor.pixel-target {
+  font: inherit;
+  line-height: 0;
+}
+.visitor .pep {
+  pointer-events: none;
+}
+.visitor .pixel-art {
+  width: 100%;
+}
+.visitor.is-hit .pixel-art {
+  filter: none;
+}
+.heart-trigger.in-flight {
+  cursor: crosshair;
+}
+.pulse-shot.incoming {
+  height: 7px;
+  filter: drop-shadow(0 0 6px #f13b53) drop-shadow(1px 2px 0 #692847);
+}
+/* The original sky stays behind the entire page. Match the lower edge
+   of the landscape art to the hero, even on a tall phone. */
+.deep-space .landscape {
+  height: 88svh;
+  bottom: auto;
+  display: block;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - 21px), transparent);
+}
+.deep-space .world {
+  inset: 0;
+  height: 100%;
+  animation: none;
+  mask-image: none;
+  background-position: 69% 38%;
+  background-size: cover;
+}
+.deep-space .world::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  background: inherit;
+  background-size: 100% 100%;
+  height: var(--plate-height, 100%);
+  mask-image: linear-gradient(to bottom, transparent, #000 52%);
+}
+.deep-space .landscape::after {
+  background:
+    linear-gradient(
+      90deg,
+      rgba(var(--hero-rgb), 0.83),
+      rgba(var(--hero-rgb), 0.62) 34%,
+      rgba(var(--hero-rgb), 0.08) 70%
+    ),
+    linear-gradient(180deg, rgba(var(--hero-rgb), 0.12), transparent 50%);
+  mask-image: linear-gradient(#000 69%, #0009 82%, #0000 98%);
+}
+.wildlife {
+  position: absolute;
+  pointer-events: none;
+  width: 100%;
+  bottom: 0;
+  left: 0;
+  z-index: 1;
+  image-rendering: pixelated;
+}
+.hero-edge {
+  bottom: clamp(62px, 7.35vw, 145px);
+}
+.scroll-hint {
+  text-shadow:
+    0 1px 4px var(--hero),
+    0 1px 10px var(--hero);
+  white-space: nowrap;
+}
+[data-theme="light"] .scroll-hint {
+  color: #24204d;
+  text-shadow:
+    0 1px 4px #fff,
+    0 0 10px white;
+}
+@media (max-width: 740px) {
+  .deep-space .landscape::after {
+    background: linear-gradient(
+      90deg,
+      rgba(var(--hero-rgb), 0.86),
+      rgba(var(--hero-rgb), 0.66) 44%,
+      rgba(var(--hero-rgb), 0.16)
+    );
+    mask-image: linear-gradient(#000 74%, #0009 85%, transparent 99%);
+  }
+}
+@media (min-width: 741px) {
+  .intro {
+    padding-bottom: clamp(107px, 9.65vw, 186px);
+  }
+}
+@media (max-width: 740px) {
+  .intro {
+    padding-bottom: clamp(100px, 14svh, 128px);
+  }
+}
+/* One clear horizontal flight lane above the content. The additional
+   travelers patrol the gaps beside the card and above the shore. */
+.flight-path {
+  max-width: none;
+  z-index: 0;
+}
+#home {
+  max-width: none;
+}
+.intro {
+  z-index: 1;
+  pointer-events: none;
+  position: relative;
+  padding-top: calc(var(--nav-height) + 56px);
+}
+.intro > * {
+  pointer-events: auto;
+}
+.intro .identity,
+.intro .bio-line {
+  width: fit-content;
+  max-width: 100%;
+}
+.flight-path [data-day="dragon"] {
+  left: 0;
+  top: calc(var(--nav-height) + 4px);
+  --craft-size: clamp(44px, 4.2vw, 62px);
+  animation: launch 11.5s linear -2s infinite;
+}
+@keyframes launch {
+  0% {
+    transform: translate3d(-115%, 0, 0);
+  }
+  28% {
+    transform: translate3d(calc(28cqw - 50%), -4px, 0);
+  }
+  62% {
+    transform: translate3d(calc(62cqw + 28%), 2px, 0);
+  }
+  100% {
+    transform: translate3d(calc(100cqw + 100%), -3px, 0);
+  }
+}
+@keyframes lead-out {
+  0% {
+    transform: translateX(0);
+    opacity: 0;
+  }
+  5%,
+  94% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(calc(100cqw - 100%));
+    opacity: 0;
+  }
+}
+.traveler:focus-visible {
+  animation: none !important;
+}
+.rule .traveler:is([data-day="eagle"], [data-day="dragon"]):focus-visible {
+  left: auto;
+  right: 0;
+}
+.flight-path [data-day="dragon"]:focus-visible {
+  left: 45%;
+}
+.flight-path [data-day="eagle"] {
+  --craft-size: clamp(44px, 4.6vw, 70px);
+  bottom: clamp(49px, 4.8vw, 108px);
+  left: 8%;
+  animation: flyby 16s ease-in-out infinite alternate;
+}
+.flight-path [data-day="hummingbird"] {
+  --craft-size: clamp(42px, 3.4vw, 55px);
+  right: 1.1%;
+  top: 34%;
+  animation: scout-edge 10s ease-in-out -2s infinite alternate;
+}
+.flight-path [data-day="finch"] {
+  right: 34%;
+  bottom: clamp(48px, 5vw, 100px);
+}
+.flight-path [data-day="swallow"] {
+  left: 47%;
+}
+.flight-path .jet .ship {
+  width: 86%;
+}
+.traveler .boost {
+  transform-origin: 18px 25px;
+  animation: burn 0.19s steps(2) infinite alternate;
+}
+.traveler .beacon {
+  animation: lights 0.6s steps(2) infinite alternate;
+}
+.traveler.saucer .ship {
+  animation: rock 0.85s ease-in-out infinite alternate;
+}
+@keyframes rock {
+  to {
+    transform: translateY(3px) rotate(-6deg);
+  }
+}
+@keyframes burn {
+  to {
+    transform: scaleY(0.48);
+  }
+}
+@keyframes lights {
+  to {
+    opacity: 0.27;
+  }
+}
+@keyframes scout-edge {
+  to {
+    transform: translateY(32cqh) rotate(8deg);
+  }
+}
+@keyframes flyby {
+  from {
+    transform: translateX(-5cqw);
+  }
+  46% {
+    transform: translate(1cqw, 4px);
+  }
+  to {
+    transform: translateX(4.5cqw);
+  }
+}
+@media (min-width: 741px) {
+  [data-theme="dark"] .flight-path [data-day="finch"] {
+    right: 9%;
+  }
+}
+@media (max-width: 1199px) {
+  .flight-path [data-day="hummingbird"] {
+    right: 0.1%;
+  }
+}
+@media (max-width: 965px) {
+  .flight-path [data-day="hummingbird"] {
+    display: none;
+  }
+  .flight-path [data-day="swallow"] {
+    left: 49%;
+  }
+  .flight-path [data-day="finch"] {
+    right: 32%;
+  }
+}
+@media (max-width: 740px) {
+  .flight-path [data-day="finch"] {
+    bottom: 48px;
+    right: 37%;
+    animation-name: tiny-orbit;
+  }
+  .flight-path [data-day="eagle"] {
+    bottom: 46px;
+    left: 12%;
+  }
+  .intro {
+    padding-top: calc(var(--nav-height) + 52px);
+  }
+}
+@media (max-width: 470px) {
+  .flight-path [data-day="finch"] {
+    right: 38%;
+    bottom: 45px;
+  }
+  .flight-path [data-day="eagle"] {
+    bottom: 47px;
+  }
+}
+[data-motion="off"] .flight-path [data-day="dragon"] {
+  left: 35%;
+}
+[data-motion="off"] .flight-path [data-day="swallow"] {
+  top: 29%;
+}
+@media print {
+  .parachute,
+  .wildlife,
+  .pixel-impact,
+  .pixel-bullet {
+    display: none !important;
+  }
+}
+
 [data-motion="off"] {
   scroll-behavior: auto;
 }

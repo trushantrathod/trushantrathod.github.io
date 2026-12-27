@@ -467,7 +467,11 @@
     function sync() {
       if (root.dataset.motion === "off") {
         animations.splice(0).forEach((a) => a.cancel());
-      } else if (document.hidden || track.querySelector(".is-hit,.pressed") || track.closest(".nav-away")) {
+      } else if (
+        document.hidden ||
+        track.querySelector(".is-hit,.pressed,.aimed") ||
+        track.closest(".nav-away")
+      ) {
         animations.forEach((a) => a.pause());
       } else if (!animations.length) {
         createRun();
@@ -484,6 +488,7 @@
   function setupNavigation() {
     const header = find(".topbar");
     const veil = find(".space-veil");
+    const landscape = find(".landscape");
     const fill = find(".progress");
     const links = list(".topbar nav a");
     const sections = links.map((link) => find(link.hash));
@@ -548,6 +553,9 @@
       // Fade the same background as it passes under smaller body text.
       const fade = Math.min(1, y / Math.max(1, positions[1] * 0.62));
       veil.style.opacity = String(fade);
+      // Keep the water reachable on short screens where the hero is taller than the viewport.
+      const lift = Math.min(y, Math.max(0, positions[1] - innerHeight));
+      landscape.style.transform = lift ? "translateY(-" + lift + "px)" : "none";
     }
     function schedule() {
       if (!frame) frame = requestAnimationFrame(update);
@@ -801,13 +809,19 @@
         for (const entry of entries) {
           if (!entry.isIntersecting) continue;
           const element = entry.target;
-          if (moving() && entry.boundingClientRect.top > 0) element.classList.add("reveal");
+          element.classList.remove("waiting");
+          if (moving() && entry.boundingClientRect.bottom > 0) {
+            element.classList.add("reveal");
+          }
           reveal.unobserve(element);
         }
       },
-      { rootMargin: "0px 0px 28px 0px" },
+      { rootMargin: "0px 0px -18px 0px" },
     );
-    list("[data-reveal]").forEach((element) => reveal.observe(element));
+    list("[data-reveal]").forEach((element) => {
+      if (moving()) element.classList.add("waiting");
+      reveal.observe(element);
+    });
   }
 
   // Paint the dust once. The browser can move each group as one composited
@@ -866,6 +880,552 @@
     if ("ResizeObserver" in window) new ResizeObserver(distribute).observe(sky);
     else window.addEventListener("resize", distribute);
     distribute();
+  }
+
+  // Draw only the bottom strip. The canvas and the original landscape share
+  // a horizon, so a fish lands in the same water at any aspect ratio.
+  function setupWildlife() {
+    const canvas = find(".wildlife"),
+      home = find("#home"),
+      landscape = find(".landscape");
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+    let W,
+      H,
+      depth,
+      clock = 0,
+      previous,
+      timer;
+    const tau = Math.PI * 2;
+    const { cos, sin, round, floor, abs } = Math;
+    let compact = false;
+    const wrap = (x) => x - Math.floor(x);
+    const ease = (x) => x * x * (3 - 2 * x);
+    const clamp = (x) => Math.max(0, Math.min(1, x));
+    function rect(color, x, y, w = 1, h = 1) {
+      ctx.fillStyle = color;
+      ctx.fillRect(round(x), round(y), round(w), round(h));
+    }
+    // Integer stair-steps keep the fishing line and spokes sharp in motion.
+    function line(color, x, y, x2, y2, b = 1) {
+      const n = Math.max(1, Math.ceil(Math.max(abs(x2 - x), abs(y2 - y))));
+      for (let i = 0; i <= n; i++) rect(color, x + ((x2 - x) * i) / n, y + ((y2 - y) * i) / n, b, b);
+    }
+    function halo(x, y, r, tint) {
+      const glow = ctx.createRadialGradient(x, y, 0, x, y, r);
+      glow.addColorStop(0, tint);
+      glow.addColorStop(1, "transparent");
+      ctx.fillStyle = glow;
+      ctx.fillRect(x - r, y - r, 2 * r, 2 * r);
+    }
+    // Draw a reflected sprite in local pixel coordinates.
+    function at(x, y, direction, draw) {
+      ctx.save();
+      ctx.translate(round(x), round(y));
+      ctx.scale(direction, 1);
+      draw();
+      ctx.restore();
+    }
+    function ripple(x, y, age) {
+      if (age < 0 || age > 1) return;
+      ctx.save();
+      ctx.globalAlpha = 0.87 * (1 - age);
+      const r = 3 + age * 12;
+      rect("#82dfff", x - r, y, 5);
+      rect("#82dfff", x + r - 5, y, 5);
+      rect("#61b5ee", x - r * 0.55, y + 2, r * 1.1);
+      for (let i = -1; i <= 1; i += 2) {
+        const rise = age * 1.7;
+        if (rise < 1) {
+          rect("#d9ffff", x + i * (1 + rise * 6), y - 16 * rise * (1 - rise), 1, 2);
+          rect("#9fecff", x + i * (3 + rise * 7), y - 28 * rise * (1 - rise));
+        }
+      }
+      ctx.restore();
+    }
+    function leap(t, x, y, dir, height) {
+      const jump = 1.08;
+      const length = Math.min(W * 0.11, 49);
+      ripple(x, y, t);
+      ripple(x + dir * length, y, t - jump);
+      if (t < 0 || t > jump) return;
+      const u = t / jump;
+      const px = x + length * dir * u;
+      const py = y + 2 - 4 * height * u * (1 - u);
+      at(px, py, dir, () => {
+        ctx.beginPath();
+        ctx.rect(-12, -50, 24, y - py + 50);
+        ctx.clip();
+        const angle = Math.atan2((2 * u - 1) * 4 * height, length);
+        // Fish body, silver belly, top fin and forked flicking tail.
+        function spot(color, X, Y, w, h) {
+          for (let a = 0; a < w; a++)
+            for (let b = 0; b < h; b++)
+              rect(
+                color,
+                (X + a) * cos(angle) - (Y + b) * sin(angle),
+                (X + a) * sin(angle) + (Y + b) * cos(angle),
+                1.25,
+                1.25,
+              );
+        }
+        spot("#1f447c", -4, -1, 9, 4);
+        spot("#42cdee", -3, -2, 7, 4);
+        spot("#8af7fc", -1, -3, 3, 2);
+        spot("#e2fcff", -2, 1, 5, 1);
+        spot("#201952", 2, -1, 1, 1);
+        const wag = round(sin(t * tau * 4));
+        spot("#60c6f4", -5, 0, 2, 1);
+        spot("#ffa268", -7, -2 + wag, 2, 2);
+        spot("#ffce79", -7, 1 + wag, 2, 2);
+      });
+    }
+    function fisherman(t, water) {
+      const u = wrap(t / 36 + 0.22);
+      const x = W * (0.88 - u * 0.76);
+      ctx.save();
+      ctx.globalAlpha = clamp(Math.min(u, 1 - u) * 8);
+      const sea = water + sin(2 * t) * 1.1;
+      at(x, sea, 1, () => {
+        const ink = "#161533",
+          cedar = "#9d5c54",
+          trim = "#ffd48d";
+        // Wake and broken reflections.
+        rect("#3775bb", -18, 1, 44);
+        rect("#97d9f7", -25, 1, 8);
+        rect("#6397db", 17, 1, 11);
+        rect("#5d99ce", 24 + sin(3 * t) * 2, 3, 11);
+        for (let j = 0; j < 5; j++) {
+          rect(j % 2 ? "#d89259" : "#ffbf69", 14 + sin(4 * t + j) * 1.9, j * 2 + 2, Math.max(1, 7 - j));
+        }
+        // A drifting rowboat, gunwale and seats.
+        for (let j = 0; j < 6; j++) {
+          rect(ink, -22 + j, -6 + j, 44 - j * 2);
+          if (j < 5) rect(j % 2 ? cedar : "#714052", -20 + j, -6 + j, 40 - j * 2);
+        }
+        rect(ink, -24, -8, 5, 3);
+        rect(ink, 19, -8, 5, 3);
+        rect(trim, -22, -7, 44);
+        rect("#ea9a56", -13, -5, 25);
+        rect("#cf8255", -15, -3, 15);
+        rect(ink, 2, -9, 7, 2);
+        // Seated angler in an indigo coat and straw hat.
+        const tug = sin(t * 1.45);
+        rect(ink, -5, -11, 12, 4);
+        rect("#6962ae", -4, -11, 9, 3);
+        rect("#323568", -2, -17, 8, 7);
+        rect("#7175d3", 0, -17, 5, 6);
+        rect("#aea5ff", 2, -17, 3);
+        rect("#ff8963", -2, -18, 7, 2);
+        rect(ink, -3, -23, 8, 5);
+        rect("#ffc483", -4, -22, 6, 4);
+        rect(ink, -3, -21);
+        rect(ink, -4, -24, 9, 2);
+        rect("#c66d3d", -7, -24, 15, 2);
+        rect("#ffce66", -4, -26, 9, 3);
+        rect("#ffecab", -2, -27, 5);
+        rect("#ffe28b", -7, -24, 14);
+        line("#534383", 0, -14, -7, -13 + tug, 3);
+        rect("#ffb880", -8, -14 + tug, 3, 2);
+        // Rod, curved line and float.
+        const end = -25 + tug * 2;
+        line("#241832", -4, -10, -24, end);
+        line("#f6bc78", -7, -13, -24, end);
+        line("#eac99c", -24, end, -30, end - 2);
+        line("#b0c3fa", -30, end - 2, -34, -17);
+        line("#9ea4dc", -34, -17, -36, tug);
+        rect("#ff755d", -37, -1 + tug, 3, 2);
+        rect("#ffeaaf", -36, -2 + tug);
+        rect("#97dbfc", -40, 2 + tug, 6);
+        line(ink, 16, -7, 16, -17);
+        rect(ink, 12, -17, 5);
+        halo(12, -13, 15, "#ff964db0");
+        rect(ink, 10, -16, 5, 7);
+        rect("#ee8032", 10, -15, 5, 5);
+        rect("#ffe78a", 11, -15, 3, 4);
+        rect("#fff6cd", 12, -14, 1, 2);
+      });
+      ctx.restore();
+    }
+    function night(t) {
+      const water = H - depth * 0.57;
+      for (let i = 0; i < 37; i++) {
+        const x = W * (0.18 + 0.64 * wrap(i * 0.754 + t * 0.006));
+        const y = H - depth * (0.24 + wrap(i * 0.372) * 0.65);
+        ctx.globalAlpha = 0.14 + 0.22 * (1 + sin(i + t * 1.8));
+        rect("#71c4f4", x, y, 3 + 8 * abs(sin(t * 0.48 + i)));
+      }
+      ctx.globalAlpha = 1;
+      fisherman(t, water);
+      leap((t + 0.22) % 9.75, W * 0.24, H - depth * 0.55, 1, 17);
+      leap((t + 4.7) % 11.25, W * 0.74, H - depth * 0.33, -1, 21);
+      leap((t + 8.3) % 13.7, W * 0.53, H - depth * 0.78, 1, 14);
+      // Fireflies follow different loops around each pine grove.
+      for (let i = 0; i < 22; i++) {
+        const side = i % 2 ? 1 : -1;
+        const x =
+          (side === 1 ? 0 : W) + side * (W * (0.016 + 0.137 * wrap(i * 0.618)) + sin(t * 0.63 + i) * 6);
+        const y = H - depth * (0.52 + 2.1 * wrap(i * 0.398)) + cos(i + t * 0.8) * 4;
+        const pulse = (1 + sin(i * 3.21 + t * (1.55 + wrap(i * 0.77)))) / 2;
+        ctx.globalAlpha = 0.2 + pulse * 0.8;
+        halo(x, y, 3 + pulse * 3, "#dfff7980");
+        rect(i % 3 ? "#fff79d" : "#9affdf", x, y, 1 + floor(pulse * 1.4), 1 + floor(pulse * 1.4));
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function mill(t, x, y) {
+      at(x, y, 1, () => {
+        if (!compact) ctx.scale(0.86, 0.86);
+        const dark = "#594056",
+          shade = "#a25a48",
+          wood = "#d48c50",
+          cream = "#fff0b3";
+        // Timber cottage with a shingle roof, dormer and stone foundation.
+        rect("#578449", -26, -1, 58, 3);
+        rect(dark, -21, -21, 43, 22);
+        rect(wood, -20, -19, 40, 18);
+        rect("#f2c880", -19, -19, 24, 17);
+        rect("#c47843", 5, -19, 15, 18);
+        rect("#74424a", 9, -38, 6, 16);
+        rect("#a65343", 10, -37, 4, 12);
+        rect(dark, 8, -39, 8, 3);
+        rect("#eb9861", 8, -39, 8);
+        for (let j = 0; j < 15; j++) {
+          rect(dark, -24 + j, -20 - j, 49 - j * 2, 2);
+          rect(j % 3 ? "#a34146" : "#7e3948", -21 + j, -20 - j, 43 - j * 2);
+          rect(j % 3 ? "#e06342" : "#ba4340", -21 + j, -20 - j, 22);
+        }
+        rect("#ffad69", -10, -34, 23);
+        for (let i = 0; i < 12; i++) {
+          rect(cream, -19 + i, -19 - i, 23 - 2 * i);
+          rect(wood, -19 + i, -19 - i, 2);
+          rect(wood, 2 - i, -19 - i, 2);
+        }
+        rect(dark, -19, -18, 24);
+        rect(shade, -19, -17, 2, 16);
+        rect(shade, 3, -18, 2, 17);
+        rect(shade, -9, -28, 2, 23);
+        rect("#753d3d", -13, -12, 10, 12);
+        rect("#9f513f", -12, -10, 8, 9);
+        rect(wood, -11, -10, 2, 9);
+        rect("#fdd466", -6, -6, 1, 1);
+        for (const k of [8, 15]) {
+          rect(dark, k, -14, 5, 7);
+          rect("#76caf5", k + 1, -13, 3, 4);
+          rect("#fff6d9", k + 1, -13, 2);
+          rect(cream, k - 1, -8, 6);
+        }
+        rect("#7d7172", -22, -2, 45, 2);
+        rect("#dbb294", -14, -2, 11, 2);
+        rect("#a38c83", -15, 0, 13, 2);
+        for (const k of [-24, 21, 25]) {
+          rect("#39644c", k, -4, 5, 5);
+          rect("#659342", k - 1, -5, 5, 4);
+          rect("#a4d451", k, -6, 3, 3);
+          rect("#ffe787", k + 1, -3, 2);
+        }
+        // Rotate four slatted sails around a fixed axle.
+        const hub = -25;
+        for (let n = 0; n < 4; n++) {
+          const angle = t * 0.72 + (n * Math.PI) / 2 + 0.5;
+          const dx = cos(angle),
+            dy = sin(angle);
+          const slat = (i, off) => [-8 + dx * i - dy * off, hub + dy * i + dx * off];
+          for (let r = 5; r < 20; r++) {
+            line(r % 4 === 1 ? "#ba7745" : "#ffefbe", ...slat(r, 0), ...slat(r, -4), 1.6);
+          }
+          line("#93513a", ...slat(0, 0), ...slat(20, 0), 2);
+          line("#f5be65", ...slat(6, -4), ...slat(19, -4));
+        }
+        rect(dark, -10, hub - 2, 5, 5);
+        rect("#ffe7a5", -9, hub - 1, 3, 3);
+      });
+    }
+    function grass(x, y, t, flowers) {
+      const lean = sin(t * 2 + x * 0.2);
+      line("#6c9937", x, y, x - 2 + lean, y - 3);
+      line("#56843c", x + 1, y, x + 2 + lean, y - 4);
+      line("#a2c841", x, y, x + lean, y - 4);
+      if (flowers) {
+        rect("#fffce4", x - 2 + lean, y - 5, 3, 3);
+        rect("#ffb94c", x - 1 + lean, y - 4);
+      }
+    }
+    // Keep the meadow and its attacks on the same visible, light-mode clock.
+    const dragon = find('.flight-path [data-day="dragon"]', home);
+    const interval = 3,
+      flightSeconds = 0.72;
+    const patches = [0.23, 0.437];
+    let meadowTime = 0,
+      nextShot = interval,
+      patch = 0,
+      attack = null;
+
+    function clearFire() {
+      dragon.classList.remove("breathing");
+      dragon.style.removeProperty("--aim");
+      attack?.orb?.remove();
+      attack = null;
+      meadowTime = 0;
+      nextShot = interval;
+      patch = 0;
+    }
+
+    // Map the actual animated snout and the grass into landscape coordinates.
+    // Sample the curve once per throw, so scrolling never triggers frame-by-frame layout.
+    function throwFlame(m, target, ground) {
+      const sky = landscape.getBoundingClientRect();
+      const strip = canvas.getBoundingClientRect();
+      const x0 = m.a * 47 + m.c * 16 + m.e - sky.left;
+      const y0 = m.b * 47 + m.d * 16 + m.f - sky.top;
+      const x1 = strip.left - sky.left + target * strip.width;
+      const y1 = strip.top - sky.top + ((ground - 2) * strip.height) / H;
+      const cx = x0 + (x1 - x0) * 0.6 + Math.sign(m.a) * Math.min(46, sky.width * 0.07);
+      const cy = y0 + (y1 - y0) * 0.19;
+      const frames = [];
+      for (let i = 0; i <= 24; i++) {
+        const v = i / 24,
+          u = 1 - v;
+        const x = u * u * x0 + 2 * u * v * cx + v * v * x1;
+        const y = u * u * y0 + 2 * u * v * cy + v * v * y1;
+        const angle = Math.atan2(u * (cy - y0) + v * (y1 - cy), u * (cx - x0) + v * (x1 - cx));
+        const size = (compact ? 0.73 : 1) * Math.min(1, 0.42 + v * 4);
+        frames.push({
+          transform: "translate3d(" + x + "px," + y + "px,0) rotate(" + angle + "rad) scale(" + size + ")",
+        });
+      }
+      const orb = document.createElement("span");
+      orb.className = "light-fireball";
+      orb.setAttribute("aria-hidden", "true");
+      for (let j = 0; j < 3; j++) orb.append(document.createElement("i"));
+      landscape.append(orb);
+      orb.animate(frames, { duration: flightSeconds * 1000, fill: "both" });
+      return orb;
+    }
+
+    function breathe(ground) {
+      const remaining = nextShot - meadowTime;
+      const ready = !dragon.hasAttribute("aria-disabled") && !dragon.classList.contains("holding");
+      if (!ready || (remaining > 0.26 && remaining < interval - 0.14)) {
+        if (dragon.classList.contains("breathing")) dragon.classList.remove("breathing");
+      }
+      if (remaining > 0.26) return;
+      const target = patches[patch] + (patch ? 1 : -1) * 0.055;
+      const sprite = ready && find(".sky-sprite", dragon);
+      if (sprite && !dragon.classList.contains("breathing")) {
+        const m = sprite.getScreenCTM();
+        const strip = canvas.getBoundingClientRect();
+        const offset = strip.left + target * strip.width - (m.e + 25 * m.a + 15 * m.c);
+        dragon.style.setProperty("--aim", m.a * offset < 0 ? "-1" : "1");
+        dragon.classList.add("breathing");
+      }
+      if (remaining > 0) return;
+      // Skip missed intervals on a busy device. A popped dragon cannot start a shot.
+      nextShot = remaining < -0.35 ? meadowTime + interval : nextShot + interval;
+      if (!sprite) return;
+      const orb = throwFlame(sprite.getScreenCTM(), target, ground);
+      attack = { target, from: patch, land: meadowTime + flightSeconds, orb };
+      patch = 1 - patch;
+    }
+
+    function burnGrass(x, y, age) {
+      if (age < 0 || age >= 1.8) return;
+      const strength = ease(clamp(age / 0.12)) * (1 - ease(clamp((age - 0.64) / 0.8)));
+      const spread = Math.min(W * 0.042, 26) * (0.28 + 0.72 * ease(clamp(age / 0.46)));
+      const flicker = floor(age * 14);
+      ctx.save();
+      ctx.globalAlpha = 1 - ease(clamp((age - 1.12) / 0.68));
+      rect("#774230", x - spread, y, spread * 2, 2);
+      rect("#af4820", x - spread * 0.75, y - 1, spread * 1.5, 2);
+      if (strength > 0) {
+        halo(x, y - 7, 42 * strength, "#ff6900d4");
+        // Stagger the outer tongues so the flames spread through the grass.
+        for (let j = -4; j <= 4; j++) {
+          const base = x + (j * spread) / 4,
+            sway = round(sin(j + age * 8) * 2.4);
+          const h = round((19 - abs(j) * 2.9 + sin(j * 4.6 + flicker * 1.9) * 4.5) * strength);
+          if (h < 1) continue;
+          rect("#c4381e", base - 3, y - h * 0.56, 7, h * 0.56 + 1);
+          rect("#ff6218", base - 2, y - h * 0.82, 5, h * 0.82);
+          rect("#ff7316", base - 1 + sway, y - h, 3, h * 0.45 + 1);
+          rect("#ffb614", base - 2, y - h * 0.57, 5, h * 0.57);
+          rect("#fff486", base - 1, y - h * 0.34, 3, h * 0.34);
+        }
+      }
+      // A short impact burst followed by drifting embers and wisps of smoke.
+      if (age < 0.28) {
+        const p = age / 0.28;
+        halo(x, y - 4, 26 * (1 - p), "#fffbc3");
+        for (let j = -4; j <= 4; j++) {
+          const rise = (25 - abs(j) * 3) * p;
+          line("#fff3ab", x + j * p * 5, y - rise, x + j * p * 6, y - rise * 1.25, 2);
+        }
+      }
+      for (let j = 0; j < 13; j++) {
+        const k = wrap(age * 1.45 + j * 0.647);
+        if (k > age * 1.45) continue;
+        const px = x + cos(j * 3.5) * spread * 0.84 + sin(j + age * 4) * k * 6 + 6 * k;
+        const py = y - k * (21 + (j % 4) * 4);
+        if (age > 0.8 && j % 2 === 0) rect("#85503f75", px, py, 3 + k * 2, 3 + k * 2);
+        else rect(j % 2 ? "#ff6619" : "#ffcc2e", px, py, 2, 2);
+      }
+      ctx.restore();
+    }
+
+    function herd(t, ground) {
+      // Retire the projectile on the same frame as the impact. Animation
+      // finish callbacks can arrive late on a busy tab.
+      if (attack?.orb && meadowTime >= attack.land) {
+        attack.orb.remove();
+        attack.orb = null;
+      }
+      if (moving() && dragon.animate) breathe(ground);
+      const age = attack ? meadowTime - attack.land : Infinity;
+      const start = attack ? attack.from : patch;
+      if (attack) burnGrass(attack.target * W, ground, age);
+      const dir = start === 0 ? 1 : -1;
+      for (const baby of [false, true]) {
+        // The nearer animal reacts first. Feet leave the shadow on each bound.
+        const leads = dir > 0 ? baby : !baby;
+        const lag = leads ? 0 : 0.085;
+        const run = clamp((age - lag) / 0.98);
+        const distance = run + 0.048 * sin(run * Math.PI);
+        const center = patches[start] + (patches[patch] - patches[start]) * distance;
+        const x = W * (center + (baby ? -0.052 : 0.052));
+        const y = baby ? H - depth * 0.47 : ground;
+        const stride = run * Math.PI * 3;
+        const leap = abs(sin(stride)) * (baby ? 6.5 : 8.5);
+        const feed = 1 - ease(clamp((age + 0.21 - lag) / 0.19)) + ease(clamp((age - 1.14 - lag) / 0.34));
+        const facing = !attack || age < 1.2 ? dir : -dir;
+        rect("#638f446e", x - (baby ? 9 : 12), y, baby ? 19 : 26, 2);
+        if (run > 0 && run < 1) {
+          for (let j = 0; j < 4; j++) {
+            const puff = wrap(run * 3 + j / 4);
+            rect("#ffdda5a8", x - dir * (8 + 15 * puff), y - puff * (3 + j), 2, 2);
+          }
+        }
+        deer(x, y - leap, t + (baby ? 0.65 : 0), facing, baby, feed, stride);
+      }
+      if (age > 1.8) attack = null;
+    }
+    function deer(position, y, t, dir, baby, grazing, stride) {
+      const gait = sin(stride * 2);
+      const chest = -12 - abs(gait);
+      const dark = "#60374a",
+        brown = baby ? "#d68441" : "#ae5734",
+        tan = "#efac5f",
+        milk = "#ffedbe";
+      at(position, y, dir, () => {
+        if (baby) ctx.scale(0.74, 0.74);
+        function legs(a, near) {
+          const direction = a > 0 ? 1 : -1;
+          const step = direction * (near ? 5 : 3) * gait;
+          const lift = abs(sin(stride)) * (near ? 2.3 : 3.5);
+          const knee = a + step * 0.5 + direction;
+          line(near ? brown : dark, a, chest + 1, knee, -6 - lift, 2);
+          line(dark, knee, -6 - lift, a + step, -2 - lift);
+          rect("#393144", a + step, -1 - lift, 2, 2);
+        }
+        legs(-5, false);
+        legs(7, false);
+        legs(-9, true);
+        legs(3, true);
+        rect(dark, -11, chest - 2, 19, 6);
+        rect(brown, -10, chest - 3, 17, 6);
+        rect(tan, -8, chest - 4, 14, 3);
+        rect(milk, -6, chest + 2, 11, 2);
+        rect(milk, -11, chest - 2, 2, 4);
+        if (baby) for (let j = 0; j < 4; j++) rect(milk, -7 + j * 3, chest - 2 + (j % 2), 2);
+        line(milk, -10, chest - 2, -14, chest - 4 + sin(t * 6), 2);
+        const hx = 9 + grazing * 6,
+          hy = chest - 9 + grazing * (16 + abs(sin(t * 4)) * 1.6);
+        line(brown, 4, chest - 2, hx - 1, hy, 5);
+        line(tan, 5, chest - 3, hx - 1, hy, 3);
+        line(milk, 7, chest, hx, hy + 2, 2);
+        line(dark, hx, hy, hx - 4, hy - 5 + sin(t * 4), 2);
+        line(brown, hx + 1, hy, hx + 3, hy - 5, 2);
+        rect(tan, hx - 1, hy - 2, 6, 6);
+        rect(brown, hx + 3, hy + 1, 4, 3);
+        rect(milk, hx + 2, hy + 3, 4, 1);
+        rect("#352739", hx + 3, hy, 1, 2);
+        rect("#342237", hx + 6, hy + 2 + grazing, 2, 2);
+        if (grazing > 0.8) grass(hx + 7, 1, t, false);
+      });
+    }
+    function day(t) {
+      const ground = H - depth * 0.55;
+      if (compact) mill(t, W * 0.82, H - depth * 1.24);
+      else mill(t, W * 0.748, H - depth * 0.5);
+      for (let i = 0; i < 24; i++)
+        grass(W * wrap(i * 0.66 + 0.013 * i * i), H - depth * (0.24 + wrap(0.78 * i) * 0.39), t, i % 4 === 0);
+      herd(t, ground);
+      const phase = wrap(t / 10);
+      const hop = Math.max(0, sin(phase * 4 * Math.PI)) * clamp(2 - phase * 4);
+      const pos = (1 - cos(phase * tau)) * W * 0.024;
+      at(W * 0.627 - pos, ground - 8 * hop, phase < 0.5 ? 1 : -1, () => {
+        rect("#78546a", -4, -6, 10, 6);
+        rect("#f1d9bc", -4, -6, 9, 5);
+        rect("#fff0d5", 4, -6, 3, 3);
+        rect("#724e6c", -7, -7, 6, 6);
+        rect("#ffe8bf", -7, -7, 5, 5);
+        rect("#ffefd9", -6, -13, 2, 6);
+        rect("#ebad9a", -5, -12, 1, 4);
+        line("#e4bba4", -3, -8, 0, -12 + sin(t * 4), 2);
+        rect("#35223a", -6, -6);
+        rect("#fceacf", -6, -1, 3);
+        rect("#fff3df", 2, -1, 4);
+      });
+    }
+    function render() {
+      ctx.clearRect(0, 0, W, H);
+      if (root.dataset.theme === "light") day(clock);
+      else night(clock);
+    }
+    function sync(event) {
+      clearTimeout(timer);
+      const visible = visibleElements.has(home) && !document.hidden;
+      if (event?.type === "palette" || !visible || !moving()) {
+        previous = null;
+        clearFire();
+      }
+      if (!visible) return;
+      if (moving()) tick();
+      else render();
+    }
+    function tick() {
+      const now = performance.now();
+      if (previous != null) {
+        const seconds = (now - previous) / 1000;
+        clock += Math.min(0.1, seconds);
+        if (root.dataset.theme === "light") meadowTime += seconds;
+      }
+      previous = now;
+      render();
+      timer = setTimeout(tick, 1000 / 24);
+    }
+    function layout() {
+      const width = home.clientWidth,
+        height = home.offsetHeight;
+      if (!width || !height) return;
+      if (attack && meadowTime < attack.land) clearFire();
+      compact = width <= 740;
+      const scale = Math.max(1.08, Math.min(2.75, width / 720));
+      const plate = Math.min(height, Math.max(304, width * 0.67));
+      landscape.style.height = height + "px";
+      landscape.style.setProperty("--plate-height", plate + "px");
+      W = canvas.width = round(width / scale);
+      H = canvas.height = round(53 + (0.12 * plate) / scale);
+      canvas.style.height = round(H * scale) + "px";
+      depth = (plate * 0.091) / scale;
+      ctx.imageSmoothingEnabled = false;
+      render();
+    }
+    ["viewport", "palette", "motion"].forEach((type) => events.addEventListener(type, sync));
+    layout();
+    if ("ResizeObserver" in window) new ResizeObserver(layout).observe(home);
+    else window.addEventListener("resize", layout);
+    sync();
   }
 
   // Everything below is local sample data. No credentials, remote APIs or polling.
@@ -939,8 +1499,82 @@
 
   // All character targets are independent of the links and demo state.
   // Only allocate the sand effect while a visitor is playing with a sprite.
+  // Projectiles use viewport coordinates so the header and the world below it
+  // can share a firing path, even when the target moves or the user scrolls.
+  function fireAt(target, impact, aim = { x: 0.5, y: 0.5 }) {
+    const flight = moving() && target.animate;
+    cue("laser", 1, target.matches(".traveler") ? 1.18 : 1.04);
+    if (!flight) {
+      impact();
+      return;
+    }
+    const bolt = document.createElement("i");
+    bolt.className = "pixel-bullet";
+    bolt.setAttribute("aria-hidden", "true");
+    const locate = () => {
+      const bounds = target.getBoundingClientRect();
+      return { x: bounds.left + bounds.width * aim.x, y: bounds.top + bounds.height * aim.y };
+    };
+    const end = locate();
+    const start = {
+      x: innerWidth * 0.5 + (end.x < innerWidth * 0.5 ? 1 : -1) * Math.min(innerWidth * 0.3, 215),
+      y:
+        end.y < innerHeight * 0.68
+          ? Math.min(innerHeight - 16, end.y + Math.min(445, innerHeight * 0.6))
+          : innerHeight - 6,
+    };
+    const duration = 185 + Math.min(55, Math.hypot(start.x - end.x, start.y - end.y) / 10);
+    const clock = performance.now();
+    let frame,
+      timer,
+      done = false;
+    function finish() {
+      if (done) return;
+      done = true;
+      cancelAnimationFrame(frame);
+      clearTimeout(timer);
+      bolt.remove();
+      if (moving() && target.isConnected) {
+        const point = locate();
+        const flash = document.createElement("i");
+        flash.className = "pixel-impact";
+        flash.setAttribute("aria-hidden", "true");
+        flash.style.left = point.x + "px";
+        flash.style.top = point.y + "px";
+        document.body.append(flash);
+        const ring = flash.animate(
+          [
+            { scale: ".28", opacity: 1 },
+            { scale: "1.12", opacity: 1, offset: 0.37 },
+            { scale: "1.7", opacity: 0 },
+          ],
+          205,
+        );
+        ring.onfinish = ring.oncancel = () => flash.remove();
+      }
+      impact();
+    }
+    function update(now) {
+      const u = Math.max(0, (now - clock) / duration);
+      if (!moving() || u >= 1 || !target.isConnected) {
+        finish();
+        return;
+      }
+      const point = locate(),
+        dx = point.x - start.x,
+        dy = point.y - start.y;
+      const x = start.x + dx * u,
+        y = start.y + dy * u;
+      bolt.style.transform = "translate3d(" + x + "px," + y + "px,0) rotate(" + Math.atan2(dy, dx) + "rad)";
+      frame = requestAnimationFrame(update);
+    }
+    document.body.append(bolt);
+    timer = setTimeout(finish, duration + 55);
+    update(clock);
+  }
+
   function setupCharacters() {
-    const targets = list(".track .pixel-target, .projects .pixel-target");
+    const targets = list(".pixel-target");
     const active = new Map();
     const colors = {
       suit: ["#fff4ff", "#c9a5ff", "#9d70ed", "#5c37ae", "#523e8a", "#57edf6"],
@@ -949,6 +1583,9 @@
       blue: ["#fff5cc", "#aac7ff", "#76afff", "#3970d8", "#4847b6", "#804ed2"],
     };
     function colorFor(button) {
+      if (button.closest(".profile:first-child"))
+        return ["#ffedc1", "#ffb946", "#e67329", "#9b72f6", "#f8fbff"];
+      if (button.closest(".profile:nth-child(2)")) return colors.blue;
       if (button.matches(".crab")) return colors.crab;
       if (button.closest('[data-id="conscia"]')) return colors.green;
       if (button.closest('[data-id="certichain"]')) return colors.blue;
@@ -1021,8 +1658,7 @@
       const { width, height } = button.getBoundingClientRect();
       if (!width || !height) return;
       const isTrack = Boolean(button.closest(".track"));
-      cue("laser");
-      cue("burst", 0.9, isTrack ? 1.15 : 1, moving() ? 0.18 : 0.1);
+      cue("burst", 0.9, isTrack ? 1.15 : 1);
       const side = button.matches(".crab") ? -1 : 1;
       let animation, grains, frame, reset;
       // Pause the moving platform itself. Other sprites and project demos keep running.
@@ -1092,7 +1728,19 @@
       animation.oncancel = restore;
     }
     for (const button of targets) {
-      button.addEventListener("click", () => hit(button));
+      button.addEventListener("click", () => {
+        if (button.hasAttribute("aria-disabled")) return;
+        button.classList.add("aimed");
+        button.setAttribute("aria-disabled", "true");
+        const track = button.closest(".track");
+        if (track) events.dispatchEvent(new Event("track"));
+        fireAt(button, () => {
+          button.classList.remove("aimed");
+          button.removeAttribute("aria-disabled");
+          hit(button);
+          if (track && !active.has(button)) events.dispatchEvent(new Event("track"));
+        });
+      });
       // Stabilise just the pressed target so small moving characters can be tapped.
       const release = () => {
         if (!button.classList.contains("pressed")) return;
@@ -1278,7 +1926,6 @@
     let remaining = hearts.length,
       round = 0;
     let reply, recoil, caption, shake, damage;
-    let firedUntil = 0;
     function announce(message) {
       status.textContent = message;
       trigger.setAttribute("aria-label", "Hit portrait. " + message);
@@ -1288,11 +1935,11 @@
         area = card.getBoundingClientRect();
       return { x: box.left + box.width / 2 - area.left, y: box.top + box.height / 2 - area.top };
     }
-    function shoot(from, to, enemy = false) {
+    function countershot(from, to) {
       if (!moving() || !card.animate) return;
       const beam = document.createElement("i");
       beam.setAttribute("aria-hidden", "true");
-      beam.className = enemy ? "pulse-shot incoming" : "pulse-shot";
+      beam.className = "pulse-shot incoming";
       card.append(beam);
       const direction = Math.atan2(to.y - from.y, to.x - from.x);
       const pose = (point, scale) =>
@@ -1301,23 +1948,27 @@
         [
           { transform: pose(from, 0.45), opacity: 0 },
           { transform: pose(from, 0.85), opacity: 1, offset: 0.1 },
-          { transform: pose(to, enemy ? 1.65 : 1), opacity: 1 },
+          { transform: pose(to, 1.65), opacity: 1 },
         ],
-        { duration: enemy ? 235 : 145, easing: enemy ? "ease-in" : "linear" },
+        { duration: 235, easing: "ease-in" },
       );
       motion.oncancel = motion.onfinish = () => beam.remove();
     }
     function answer() {
-      if (!moving() || !visibleElements.has(home)) return;
+      if (!moving() || !visibleElements.has(home)) return releaseTurn();
       const start = centerOf(gun);
       start.x -= gun.clientWidth * 0.36;
-      const target = { x: -Math.min(265, card.clientWidth * 0.72), y: card.clientHeight * 1.08 };
+      const target = {
+        x: -Math.min(card.getBoundingClientRect().left - 12, Math.max(150, card.clientWidth * 0.85)),
+        y: card.clientHeight * 1.22,
+      };
       cue("laser", 0.85, 0.74);
       cue("blast", 0.4, 1.45, 0.225);
-      shoot(start, target, true);
+      countershot(start, target);
       burst(card, start.x, start.y, 34, sparks, "muzzle");
       reply = setTimeout(() => {
-        if (!moving() || !visibleElements.has(home)) return;
+        if (!moving() || !visibleElements.has(home)) return releaseTurn();
+        reply = setTimeout(releaseTurn, 115);
         const screen = document.createElement("div");
         screen.className = "damage-edges";
         screen.setAttribute("aria-hidden", "true");
@@ -1348,7 +1999,7 @@
       caption = setTimeout(() => {
         talk.hidden = true;
       }, 1750);
-      if (!moving() || !card.animate) return;
+      if (!moving() || !card.animate) return releaseTurn();
       talk.animate(
         [
           { scale: ".7", opacity: 0 },
@@ -1357,7 +2008,7 @@
         ],
         210,
       );
-      if (remaining === hearts.length - 1) {
+      if (remaining > 0) {
         gun.animate(
           [
             { opacity: 0, translate: "12px 0" },
@@ -1369,7 +2020,6 @@
           ],
           850,
         );
-        firedUntil = performance.now() + 680;
         reply = setTimeout(answer, 415);
       }
     }
@@ -1398,6 +2048,8 @@
       badge.textContent = "P1";
       remaining = hearts.length;
       round++;
+      firing = false;
+      shots.length = 0;
       trigger.removeAttribute("aria-disabled");
       hearts.forEach((heart, i) => {
         heart.classList.remove("spent");
@@ -1463,53 +2115,114 @@
       falling.onfinish = dissolve;
       setTimeout(dissolve, 410);
     }
+    // Queue at most the three remaining hearts. Each hit and its reply
+    // complete before the next tap is consumed, even on a fast double tap.
+    const shots = [];
+    let firing = false;
+    function nextTurn() {
+      if (firing || !shots.length || !remaining) return;
+      firing = true;
+      const aim = shots[0];
+      trigger.classList.add("in-flight");
+      fireAt(
+        trigger,
+        () => {
+          trigger.classList.remove("in-flight");
+          shots.shift();
+          const heart = hearts[--remaining];
+          const bounds = card.getBoundingClientRect();
+          const area = trigger.getBoundingClientRect();
+          const point = {
+            x: area.left - bounds.left + area.width * aim.x,
+            y: area.top - bounds.top + area.height * aim.y,
+          };
+          cue("burst", 0.64, 1 + remaining * 0.1);
+          const animate = moving() && !!card.animate;
+          if (animate) {
+            popHeart(heart);
+            burst(card, point.x, point.y, Math.min(60, bounds.width * 0.34), sparks, "hit");
+            recoil?.cancel();
+            recoil = frame.animate(
+              [{ scale: "1" }, { scale: ".975", filter: "brightness(1.2)" }, { scale: "1" }],
+              200,
+            );
+          }
+          heart.classList.add("spent");
+          if (!remaining) {
+            trigger.setAttribute("aria-disabled", "true");
+            if (animate) setTimeout(fall, 175);
+            else fall();
+            return;
+          }
+          announce(remaining + (remaining === 1 ? " heart" : " hearts") + " left.");
+          taunt();
+        },
+        aim,
+      );
+    }
+    function releaseTurn() {
+      firing = false;
+      if (!visibleElements.has(home) || document.hidden) shots.length = 0;
+      nextTurn();
+    }
     trigger.addEventListener("click", (event) => {
-      if (!remaining) return;
-      const bounds = card.getBoundingClientRect();
-      const point = event.detail
-        ? { x: event.clientX - bounds.left, y: event.clientY - bounds.top }
-        : { x: bounds.width * 0.48, y: bounds.height * 0.65 };
-      const heart = hearts[--remaining];
-      cue("laser", 1, 1.08);
-      cue("burst", 0.64, 1 + remaining * 0.1, 0.14);
-      const animate = moving() && !!card.animate;
-      if (animate) {
-        shoot({ x: -bounds.width * 0.4, y: bounds.height * 1.12 }, point);
-        popHeart(heart);
-        setTimeout(() => {
-          if (!moving()) return;
-          burst(card, point.x, point.y, Math.min(60, bounds.width * 0.34), sparks, "hit");
-          recoil?.cancel();
-          recoil = frame.animate(
-            [{ scale: "1" }, { scale: ".975", filter: "brightness(1.2)" }, { scale: "1" }],
-            200,
-          );
-        }, 140);
-      }
-      heart.classList.add("spent");
-      if (!remaining) {
-        trigger.setAttribute("aria-disabled", "true");
-        if (animate) setTimeout(fall, Math.max(155, firedUntil - performance.now()));
-        else fall();
-      } else {
-        announce(remaining + (remaining === 1 ? " heart" : " hearts") + " left.");
-        taunt();
-      }
+      if (!remaining || shots.length >= remaining) return;
+      const bounds = trigger.getBoundingClientRect();
+      const ratio = (n) => Math.max(0.05, Math.min(0.95, n));
+      shots.push(
+        event.detail
+          ? {
+              x: ratio((event.clientX - bounds.left) / bounds.width),
+              y: ratio((event.clientY - bounds.top) / bounds.height),
+            }
+          : { x: 0.48, y: 0.65 },
+      );
+      nextTurn();
     });
     events.addEventListener("motion", () => {
       if (!moving()) {
         clearTimeout(reply);
+        shots.length = 0;
         shake?.cancel();
         damage?.cancel();
         recoil?.cancel();
+        if (remaining && !trigger.classList.contains("in-flight")) releaseTurn();
       }
     });
   }
 
   function setupTravelers() {
+    // Retain each button and its focus, flight path, hit lock and respawn
+    // timer. Only the artwork and accessible name change with the sky.
+    const daylightColors = {
+      dragon: ["#0d8683", "#20cf9e", "#ff9641", "#fff19c", "#1f3458"],
+      eagle: ["#855032", "#cd8747", "#ffbd3d", "#fff8d8", "#34253f"],
+      swallow: ["#4bbfff", "#fff3e0", "#ff704b", "#235fd4", "#302453"],
+      finch: ["#fab836", "#ffdd4c", "#ef8746", "#fff0b1", "#552e49"],
+      hummingbird: ["#25baa8", "#88ffc3", "#776fd5", "#ee518e", "#402856"],
+    };
     for (const traveler of list(".traveler")) {
-      const rocket = traveler.classList.contains("rocket");
       const ship = find(".ship", traveler);
+      const species = traveler.dataset.day;
+      const template = find("#day-" + species);
+      const dayArt = template.content.firstElementChild.cloneNode(true);
+      const nightArt = ship.firstElementChild;
+      const nightClasses = Array.from(traveler.classList).filter((token) => token !== "traveler");
+      const nightLabel = traveler.getAttribute("aria-label");
+      const section = traveler.closest("section").id;
+      const places = { about: "About", work: "Projects", journey: "Journey", research: "Research" };
+      const dayLabel =
+        "Shoot the " + template.dataset.name + (section === "home" ? "" : " near " + places[section]);
+      function matchSky() {
+        const day = root.dataset.theme === "light";
+        if (day === traveler.classList.contains("daylight")) return;
+        traveler.classList.toggle("daylight", day);
+        for (const token of nightClasses) traveler.classList.toggle(token, !day);
+        ship.replaceChildren(day ? dayArt : nightArt);
+        traveler.setAttribute("aria-label", day ? dayLabel : nightLabel);
+      }
+      events.addEventListener("palette", matchSky);
+      matchSky();
       function release() {
         traveler.classList.remove("holding");
       }
@@ -1524,32 +2237,41 @@
       traveler.addEventListener("click", () => {
         if (traveler.hasAttribute("aria-disabled")) return;
         traveler.setAttribute("aria-disabled", "true");
-        traveler.classList.add("popped");
-        if (rocket) cue("blast");
-        else {
-          cue("laser", 0.84, 1.19);
-          cue("burst", 0.88, 1.08, 0.08);
-        }
-        const size = traveler.clientWidth;
-        if (moving() && ship.animate) {
-          const color = rocket ? sparks : frost;
-          burst(traveler, size / 2, size / 2, rocket ? 72 : 55, color, "blast");
-          if (rocket) setTimeout(() => burst(traveler, size * 0.28, size * 0.6, 42, berry, "blast"), 100);
-          ship.animate(
-            [
-              { scale: 1, opacity: 1 },
-              { scale: 1.32, opacity: 1, filter: "brightness(2.2)" },
-              { scale: 0.4, opacity: 0 },
-            ],
-            165,
-          );
-        }
-        setTimeout(() => {
-          traveler.classList.remove("popped");
-          traveler.removeAttribute("aria-disabled");
-          if (moving() && ship.animate)
-            ship.animate([{ scale: 0 }, { scale: 1.18, offset: 0.7 }, { scale: 1 }], 345);
-        }, 1750);
+        traveler.classList.add("aimed");
+        fireAt(traveler, () => {
+          traveler.classList.remove("aimed");
+          traveler.classList.add("popped");
+          const rocket = traveler.classList.contains("rocket");
+          const daylight = traveler.classList.contains("daylight");
+          if (rocket) cue("blast");
+          else if (daylight) cue("burst", 0.78, species === "dragon" ? 0.93 : 1.28);
+          else cue("burst", 0.88, 1.08);
+          const width = traveler.clientWidth,
+            height = traveler.clientHeight;
+          if (moving() && ship.animate) {
+            const color = daylight ? daylightColors[species] : rocket ? sparks : frost;
+            burst(traveler, width / 2, height / 2, rocket ? 72 : 55, color, "blast");
+            if (rocket)
+              setTimeout(() => {
+                if (traveler.classList.contains("rocket"))
+                  burst(traveler, width * 0.28, height * 0.6, 42, berry, "blast");
+              }, 100);
+            ship.animate(
+              [
+                { scale: 1, opacity: 1 },
+                { scale: 1.32, opacity: 1, filter: "brightness(2.2)" },
+                { scale: 0.4, opacity: 0 },
+              ],
+              165,
+            );
+          }
+          setTimeout(() => {
+            traveler.classList.remove("popped");
+            traveler.removeAttribute("aria-disabled");
+            if (moving() && ship.animate)
+              ship.animate([{ scale: 0 }, { scale: 1.18, offset: 0.7 }, { scale: 1 }], 345);
+          }, 1750);
+        });
       });
     }
   }
@@ -1848,5 +2570,6 @@
   setupDesk();
   setupTravelers();
   setupSky();
+  setupWildlife();
   setupDemos();
 })();
