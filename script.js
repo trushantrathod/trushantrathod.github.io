@@ -40,6 +40,7 @@
 
   function applyPalette(name) {
     root.dataset.theme = name;
+    events.dispatchEvent(new Event("palette"));
     find('meta[name="theme-color"]').content = name === "light" ? "#fafaff" : "#09091a";
   }
   function updateTheme(name) {
@@ -91,7 +92,7 @@
   const nextWorld = new Image();
   nextWorld.decoding = "async";
   function prepareLandscape() {
-    const src = root.dataset.theme === "dark" ? "assets/art/orbit-day.webp" : "assets/art/orbit-night.webp";
+    const src = root.dataset.theme === "dark" ? "assets/art/meadow.webp" : "assets/art/starlake.webp";
     if (nextWorld.getAttribute("src") === src) return;
     nextWorld.src = src;
     nextWorld.decode?.().catch(() => {});
@@ -456,7 +457,12 @@
       surface.classList.add("lit");
     }
     function track(event) {
-      if (!moving() || (event.pointerType === "touch" && !event.isPrimary)) return;
+      if (
+        !moving() ||
+        portrait.classList.contains("refilling") ||
+        (event.pointerType === "touch" && !event.isPrimary)
+      )
+        return;
       px = event.clientX;
       py = event.clientY;
       if (!frame) frame = requestAnimationFrame(draw);
@@ -640,7 +646,7 @@
 
   // Animation controllers start only when their section is visible.
   function observeSections() {
-    const sections = list("#home, .project, .room, .bio, .profile, .publication");
+    const sections = list("#home, .project, .room, .bio, .profile, .publication, .section-bar");
     const setActive = (section, flag) => {
       section.classList.toggle("paused", !flag);
       if (flag) visibleElements.add(section);
@@ -799,24 +805,18 @@
   // All character targets are independent of the links and demo state.
   // Only allocate the sand effect while a visitor is playing with a sprite.
   function setupCharacters() {
-    const targets = list(".pixel-target");
+    const targets = list(".track .pixel-target, .projects .pixel-target");
     const active = new Map();
     const colors = {
       suit: ["#fff4ff", "#c9a5ff", "#9d70ed", "#5c37ae", "#523e8a", "#57edf6"],
       crab: ["#befff1", "#6cfce2", "#51d3c3", "#18b5ae", "#108186", "#204561"],
-      sleepy: ["#fff2ce", "#ffd580", "#faab4d", "#df752f", "#bf4b28", "#753824"],
-      monitor: ["#e4ffff", "#79fcff", "#42fcf5", "#2fdfec", "#19a2cd", "#20597e"],
-      chef: ["#ffffff", "#ffe4cf", "#e8bb93", "#ffa631", "#9964df", "#743c96"],
       green: ["#d7fff5", "#67eaaa", "#48d3b3", "#279485", "#a3eed4", "#31346a"],
       blue: ["#fff5cc", "#aac7ff", "#76afff", "#3970d8", "#4847b6", "#804ed2"],
     };
     function colorFor(button) {
       if (button.matches(".crab")) return colors.crab;
-      if (button.matches(".sleepy")) return colors.sleepy;
-      if (button.matches(".screen-friend")) return colors.monitor;
-      if (button.matches(".cook")) return colors.chef;
       if (button.closest('[data-id="conscia"]')) return colors.green;
-      if (button.matches(".bearer") || button.closest('[data-id="certichain"]')) return colors.blue;
+      if (button.closest('[data-id="certichain"]')) return colors.blue;
       return colors.suit;
     }
 
@@ -886,8 +886,7 @@
       const { width, height } = button.getBoundingClientRect();
       if (!width || !height) return;
       const isTrack = Boolean(button.closest(".track"));
-      const isDesk = button.matches(".screen-friend,.sleepy");
-      const side = button.matches(".crab,.bearer,.sleepy") ? -1 : 1;
+      const side = button.matches(".crab") ? -1 : 1;
       let animation, grains, frame, reset;
       // Pause the moving platform itself. Other sprites and project demos keep running.
       button.classList.add("is-hit");
@@ -910,10 +909,8 @@
         return;
       }
       const length = 1810;
-      const tip = isDesk ? 14 : side * 66;
-      const pose = isDesk
-        ? "translateY(14%) rotate(" + tip + "deg) scale(.83)"
-        : "translate(6%, 17%) rotate(" + tip + "deg) scale(.92)";
+      const tip = side * 66;
+      const pose = "translate(6%, 17%) rotate(" + tip + "deg) scale(.92)";
       const normal = "translate(0,0) rotate(0deg) scale(1)";
       const step = (time, transform, cut = 0, opacity = 1, brightness = 1) => ({
         offset: time / length,
@@ -980,8 +977,670 @@
     });
   }
 
+  // Effects are short-lived and never own a hit area. They follow the
+  // containing card even if the visitor scrolls while a shot is in flight.
+  const sparks = ["#fff6d5", "#ffe266", "#ff864d", "#ff464f", "#fff"];
+  const berry = ["#ffebf6", "#ff94c2", "#ff2555", "#ff6684", "#c90c5f"];
+  const frost = ["#f4efff", "#91f6ff", "#ccb6ff", "#9069ff", "#39dcc0"];
+
+  function particleCanvas(host, x, y, radius) {
+    const surface = document.createElement("canvas");
+    const r = Math.ceil(radius);
+    surface.width = surface.height = r * 2;
+    surface.className = "particle-fx";
+    surface.setAttribute("aria-hidden", "true");
+    surface.style.left = x - r + "px";
+    surface.style.top = y - r + "px";
+    host.append(surface);
+    return surface;
+  }
+  function runEffect(canvas, duration, draw, done) {
+    const ctx = canvas.getContext("2d");
+    const start = performance.now();
+    let raf = 0,
+      timeout = 0;
+    function finish() {
+      cancelAnimationFrame(raf);
+      clearTimeout(timeout);
+      canvas.remove();
+      done?.();
+    }
+    function step(now) {
+      const ms = Math.max(0, now - start);
+      if (!ctx || !moving() || ms >= duration || !canvas.isConnected) {
+        finish();
+        return;
+      }
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      draw(ctx, ms / duration);
+      raf = requestAnimationFrame(step);
+    }
+    // Draw before hiding the source, even on a slow display. A fallback
+    // finishes the effect if the tab stops receiving animation frames.
+    timeout = setTimeout(finish, duration + 40);
+    step(start);
+  }
+  function burst(host, x, y, radius, colors, kind) {
+    if (!moving()) return;
+    const cloud = particleCanvas(host, x, y, radius);
+    const heart = kind === "heart",
+      blast = kind === "blast";
+    const center = cloud.width / 2;
+    const grains = Array.from({ length: heart ? 85 : blast ? 67 : 30 }, (_, i) => {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = (0.16 + 0.72 * Math.random()) * center;
+      return {
+        dx: Math.cos(angle) * speed,
+        dy: Math.sin(angle) * speed,
+        size: 1 + Math.floor(Math.random() * (heart ? 3 : 5)),
+        color: colors[i % colors.length],
+        life: 0.5 + Math.random() * 0.5,
+      };
+    });
+    runEffect(cloud, heart ? 790 : blast ? 660 : 395, (ctx, p) => {
+      if (blast && p < 0.52) {
+        ctx.globalAlpha = 1 - p / 0.52;
+        ctx.strokeStyle = colors[1];
+        ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.arc(center, center, center * (0.12 + p * 1.2), 0, 2 * Math.PI);
+        ctx.stroke();
+      }
+      for (const grain of grains) {
+        const u = p / grain.life;
+        if (u >= 1) continue;
+        const travel = 1 - (1 - u) * (1 - u);
+        const gx = center + grain.dx * travel * (heart ? 0.72 : 1);
+        const gy =
+          center +
+          grain.dy * travel * (heart ? 0.46 : 1) +
+          center * (heart ? 1.46 * u * u - 0.76 * u : 0.35 * u * u);
+        const w = Math.max(1, Math.round(grain.size * (1 - u * 0.72)));
+        ctx.globalAlpha = Math.min(1, 3 * (1 - u));
+        ctx.fillStyle = grain.color;
+        ctx.fillRect(Math.round(gx), Math.round(gy), w, w);
+      }
+    });
+  }
+
+  // Sample the supplied photo into a tiny mosaic at the moment of a knockout.
+  // Drawing each tile directly also works in an offline file:// tab, where
+  // reading the canvas with getImageData may be restricted.
+  function crumble(card, done) {
+    const source = find(".photo img", card);
+    if (!source.naturalWidth) return done();
+    const cols = card.clientWidth < 210 ? 32 : 52;
+    const rows = Math.round((cols * source.naturalHeight) / source.naturalWidth);
+    const sample = document.createElement("canvas");
+    sample.width = cols;
+    sample.height = rows;
+    const brush = sample.getContext("2d");
+    if (!brush) return done();
+    brush.drawImage(source, 0, 0, cols, rows);
+    const surface = document.createElement("canvas");
+    surface.className = "portrait-dust";
+    surface.width = cols * 10;
+    surface.height = rows * 8;
+    surface.setAttribute("aria-hidden", "true");
+    card.append(surface);
+    const grains = Array.from({ length: cols * rows }, (_, i) => {
+      const col = i % cols,
+        row = Math.floor(i / cols);
+      const dx = (col - cols * 0.5) * 5;
+      const dy = (row - rows * 0.5) * 5;
+      // Continue the tilt and downward momentum of the falling card.
+      return {
+        col,
+        row,
+        x: cols * 5 + dx * 0.95 - dy * 0.18,
+        y: rows * 3.42 + dx * 0.18 + dy * 0.95,
+        delay: (1 - row / rows) * 0.28 + Math.random() * 0.09,
+        wind: Math.random() * 60 - 39 + dx * 0.15,
+        end: rows * 6.75 + Math.random() * 10 - 20 * (1 - Math.abs(dx) / (cols * 2.5)),
+        fade: 0.72 + Math.random() * 0.28,
+      };
+    });
+    runEffect(
+      surface,
+      950,
+      (ctx, p) => {
+        ctx.imageSmoothingEnabled = false;
+        for (const g of grains) {
+          if (p >= g.fade) continue;
+          const t = Math.max(0, (p - g.delay) / (g.fade - g.delay));
+          const fall = Math.min(1, t * 1.54);
+          const drift = Math.max(0, (t - 0.65) / 0.35);
+          const x = g.x + g.wind * fall + drift * drift * 49;
+          const y = g.y + (g.end - g.y) * fall * fall - 8 * fall * (1 - fall) + drift * 10;
+          const w = Math.max(1, Math.ceil(5.3 - t * 4.9));
+          ctx.globalAlpha = 1 - drift;
+          ctx.drawImage(sample, g.col, g.row, 1, 1, Math.round(x), Math.round(y), w, w);
+        }
+      },
+      done,
+    );
+  }
+
+  function setupHearts() {
+    const card = find(".player");
+    const trigger = find(".heart-trigger", card);
+    const hearts = list(".health .ico", card);
+    const status = find(".heart-status", card);
+    const badge = find(".player-tag", card);
+    const frame = find(".frame", card);
+    const body = find(".tilt-card", card);
+    const talk = find(".retort", card);
+    const counter = find(".respawn-count", card);
+    const gun = find(".blaster", card);
+    const home = find("#home");
+    const words = [
+      ["Nice try!", "You won’t win!"],
+      ["Can’t catch me!", "One life left!"],
+      ["My turn!", "Not so fast!"],
+    ];
+    let remaining = hearts.length,
+      round = 0;
+    let reply, recoil, caption, shake, damage;
+    let firedUntil = 0;
+    function announce(message) {
+      status.textContent = message;
+      trigger.setAttribute("aria-label", "Hit portrait. " + message);
+    }
+    function centerOf(el) {
+      const box = el.getBoundingClientRect(),
+        area = card.getBoundingClientRect();
+      return { x: box.left + box.width / 2 - area.left, y: box.top + box.height / 2 - area.top };
+    }
+    function shoot(from, to, enemy = false) {
+      if (!moving() || !card.animate) return;
+      const beam = document.createElement("i");
+      beam.setAttribute("aria-hidden", "true");
+      beam.className = enemy ? "pulse-shot incoming" : "pulse-shot";
+      card.append(beam);
+      const direction = Math.atan2(to.y - from.y, to.x - from.x);
+      const pose = (point, scale) =>
+        "translate(" + point.x + "px," + point.y + "px) rotate(" + direction + "rad) scale(" + scale + ")";
+      const motion = beam.animate(
+        [
+          { transform: pose(from, 0.45), opacity: 0 },
+          { transform: pose(from, 0.85), opacity: 1, offset: 0.1 },
+          { transform: pose(to, enemy ? 1.65 : 1), opacity: 1 },
+        ],
+        { duration: enemy ? 235 : 145, easing: enemy ? "ease-in" : "linear" },
+      );
+      motion.oncancel = motion.onfinish = () => beam.remove();
+    }
+    function answer() {
+      if (!moving() || !visibleElements.has(home)) return;
+      const start = centerOf(gun);
+      start.x -= gun.clientWidth * 0.36;
+      const target = { x: -Math.min(265, card.clientWidth * 0.72), y: card.clientHeight * 1.08 };
+      shoot(start, target, true);
+      burst(card, start.x, start.y, 34, sparks, "muzzle");
+      reply = setTimeout(() => {
+        if (!moving() || !visibleElements.has(home)) return;
+        const screen = document.createElement("div");
+        screen.className = "damage-edges";
+        screen.setAttribute("aria-hidden", "true");
+        document.body.append(screen);
+        damage = screen.animate([{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 0 }], 420);
+        damage.oncancel = damage.onfinish = () => screen.remove();
+        const amplitude = innerWidth < 600 ? 3 : 6;
+        shake = home.animate(
+          [
+            [0, 0],
+            [-1, 0.5],
+            [0.85, -0.35],
+            [-0.7, -0.4],
+            [0.35, 0.4],
+            [-0.2, 0],
+            [0, 0],
+          ].map(([x, y]) => ({
+            translate: x * amplitude + "px " + y * amplitude + "px",
+          })),
+          { duration: 260, easing: "ease-out" },
+        );
+      }, 226);
+    }
+    function taunt() {
+      talk.textContent = words[round % words.length][hearts.length - remaining - 1];
+      talk.hidden = false;
+      clearTimeout(caption);
+      caption = setTimeout(() => {
+        talk.hidden = true;
+      }, 1750);
+      if (!moving() || !card.animate) return;
+      talk.animate(
+        [
+          { scale: ".7", opacity: 0 },
+          { scale: "1.07", offset: 0.66 },
+          { scale: "1", opacity: 1 },
+        ],
+        210,
+      );
+      if (remaining === hearts.length - 1) {
+        gun.animate(
+          [
+            { opacity: 0, translate: "12px 0" },
+            { opacity: 1, translate: "0 0", offset: 0.3 },
+            { opacity: 1, translate: "0 0", offset: 0.5 },
+            { opacity: 1, translate: "9px -4px", offset: 0.57 },
+            { opacity: 1, translate: "0 0", offset: 0.78 },
+            { opacity: 0, translate: "10px 0" },
+          ],
+          850,
+        );
+        firedUntil = performance.now() + 680;
+        reply = setTimeout(answer, 415);
+      }
+    }
+    function popHeart(heart) {
+      const at = centerOf(heart);
+      const clone = heart.cloneNode(true);
+      clone.classList.remove("spent");
+      clone.classList.add("lost-heart");
+      clone.style.left = at.x + "px";
+      clone.style.top = at.y + "px";
+      card.append(clone);
+      const rise = clone.animate(
+        [
+          { transform: "translate(-50%,-50%)" },
+          { transform: "translate(-50%,-135%) scale(1.35) rotate(-12deg)", offset: 0.65 },
+          { transform: "translate(-50%,-135%) scale(1.6)", opacity: 0 },
+        ],
+        230,
+      );
+      rise.oncancel = rise.onfinish = () => clone.remove();
+      setTimeout(() => burst(card, at.x, at.y - clone.clientHeight * 0.85, 46, berry, "heart"), 150);
+    }
+    function reform() {
+      counter.hidden = true;
+      card.classList.remove("refilling", "vanished");
+      badge.textContent = "P1";
+      remaining = hearts.length;
+      round++;
+      trigger.removeAttribute("aria-disabled");
+      hearts.forEach((heart, i) => {
+        heart.classList.remove("spent");
+        if (moving() && heart.animate)
+          heart.animate([{ scale: ".4" }, { scale: "1.25" }, { scale: "1" }], {
+            duration: 255,
+            delay: i * 70,
+          });
+      });
+      if (moving() && body.animate)
+        body.animate(
+          [
+            { opacity: 0, scale: ".82", clipPath: "inset(100% -30% 0 -30%)" },
+            { opacity: 1, scale: "1.03", clipPath: "inset(-30% -30% -30% -30%)", offset: 0.73 },
+            { opacity: 1, scale: "1", clipPath: "inset(-30% -30% -30% -30%)" },
+          ],
+          390,
+        );
+      announce("All three hearts restored.");
+    }
+    function countdown() {
+      counter.hidden = false;
+      counter.textContent = "Respawn in 3";
+      setTimeout(() => {
+        counter.textContent = "Respawn in 2";
+      }, 1000);
+      setTimeout(() => {
+        counter.textContent = "Respawn in 1";
+      }, 2000);
+      setTimeout(reform, 3000);
+    }
+    function fall() {
+      clearTimeout(reply);
+      clearTimeout(caption);
+      talk.hidden = true;
+      gun.getAnimations?.().forEach((a) => a.cancel());
+      card.classList.add("refilling");
+      trigger.setAttribute("aria-disabled", "true");
+      announce("No hearts left. Respawning in three seconds.");
+      if (!moving() || !body.animate) {
+        card.classList.add("vanished");
+        countdown();
+        return;
+      }
+      const falling = body.animate(
+        [
+          { translate: "0 0", rotate: "0deg" },
+          { translate: "0 -4%", rotate: "-3deg", offset: 0.27 },
+          { translate: "0 8%", rotate: "11deg" },
+        ],
+        { duration: 340, easing: "ease-in", fill: "forwards" },
+      );
+      let finished = false;
+      function dissolve() {
+        if (finished) return;
+        finished = true;
+        falling.cancel();
+        if (moving()) crumble(card, countdown);
+        else countdown();
+        card.classList.add("vanished");
+      }
+      falling.onfinish = dissolve;
+      setTimeout(dissolve, 410);
+    }
+    trigger.addEventListener("click", (event) => {
+      if (!remaining) return;
+      const bounds = card.getBoundingClientRect();
+      const point = event.detail
+        ? { x: event.clientX - bounds.left, y: event.clientY - bounds.top }
+        : { x: bounds.width * 0.48, y: bounds.height * 0.65 };
+      const heart = hearts[--remaining];
+      const animate = moving() && !!card.animate;
+      if (animate) {
+        shoot({ x: -bounds.width * 0.4, y: bounds.height * 1.12 }, point);
+        popHeart(heart);
+        setTimeout(() => {
+          if (!moving()) return;
+          burst(card, point.x, point.y, Math.min(60, bounds.width * 0.34), sparks, "hit");
+          recoil?.cancel();
+          recoil = frame.animate(
+            [{ scale: "1" }, { scale: ".975", filter: "brightness(1.2)" }, { scale: "1" }],
+            200,
+          );
+        }, 140);
+      }
+      heart.classList.add("spent");
+      if (!remaining) {
+        trigger.setAttribute("aria-disabled", "true");
+        if (animate) setTimeout(fall, Math.max(155, firedUntil - performance.now()));
+        else fall();
+      } else {
+        announce(remaining + (remaining === 1 ? " heart" : " hearts") + " left.");
+        taunt();
+      }
+    });
+    events.addEventListener("motion", () => {
+      if (!moving()) {
+        clearTimeout(reply);
+        shake?.cancel();
+        damage?.cancel();
+        recoil?.cancel();
+      }
+    });
+  }
+
+  function setupTravelers() {
+    for (const traveler of list(".traveler")) {
+      const rocket = traveler.classList.contains("rocket");
+      const ship = find(".ship", traveler);
+      function release() {
+        traveler.classList.remove("holding");
+      }
+      traveler.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0) return;
+        traveler.classList.add("holding");
+        if (event.isTrusted) traveler.setPointerCapture?.(event.pointerId);
+      });
+      for (const type of ["pointerup", "lostpointercapture", "pointercancel"]) {
+        traveler.addEventListener(type, release);
+      }
+      traveler.addEventListener("click", () => {
+        if (traveler.hasAttribute("aria-disabled")) return;
+        traveler.setAttribute("aria-disabled", "true");
+        traveler.classList.add("popped");
+        const size = traveler.clientWidth;
+        if (moving() && ship.animate) {
+          const color = rocket ? sparks : frost;
+          burst(traveler, size / 2, size / 2, rocket ? 72 : 55, color, "blast");
+          if (rocket) setTimeout(() => burst(traveler, size * 0.28, size * 0.6, 42, berry, "blast"), 100);
+          ship.animate(
+            [
+              { scale: 1, opacity: 1 },
+              { scale: 1.32, opacity: 1, filter: "brightness(2.2)" },
+              { scale: 0.4, opacity: 0 },
+            ],
+            165,
+          );
+        }
+        setTimeout(() => {
+          traveler.classList.remove("popped");
+          traveler.removeAttribute("aria-disabled");
+          if (moving() && ship.animate)
+            ship.animate([{ scale: 0 }, { scale: 1.18, offset: 0.7 }, { scale: 1 }], 345);
+        }, 1750);
+      });
+    }
+  }
+
+  // A single clock runs the CRT and cat whenever the desk is in view.
+  function setupDesk() {
+    const room = find(".room");
+    const fur = find(".desk-cat", room).getContext("2d");
+    const crt = find(".monitor", room).getContext("2d");
+    if (!fur || !crt) return;
+    const atlas = new Image();
+    atlas.decoding = "async";
+    let night = root.dataset.theme === "dark";
+    let elapsed = 0,
+      previous = null,
+      timer = 0;
+    // Crops are aligned at the paws, rather than the centre of each pose.
+    const poses = [
+      [30, 22, 323, 257],
+      [415, 27, 322, 251],
+      [799, 30, 326, 249],
+      [1183, 30, 327, 249],
+      [34, 368, 333, 261],
+      [463, 352, 220, 280],
+      [847, 352, 220, 279],
+      [1170, 424, 331, 177],
+      [115, 681, 196, 324],
+      [414, 698, 319, 306],
+      [798, 768, 303, 191],
+      [1182, 762, 303, 197],
+    ];
+    const ease = (t) => t * t * (3 - 2 * t);
+    const mix = (a, b, t) => a + (b - a) * ease(t);
+    // Render the high resolution poses at the same pixel density as the desk.
+    function cat(pose, x, y, w, mirror = false, breath = 0) {
+      if (!atlas.naturalWidth) return;
+      const [sx, sy, sw, sh] = poses[pose];
+      const h = (w * sh) / sw + breath;
+      fur.save();
+      fur.scale(3, 3);
+      fur.translate(x, y);
+      if (mirror) fur.scale(-1, 1);
+      fur.scale(1, 0.13);
+      fur.beginPath();
+      fur.arc(0, 0, w * 0.42, 0, Math.PI * 2);
+      fur.fillStyle = night ? "#210f29a8" : "#5c221d77";
+      fur.fill();
+      fur.scale(1, 1 / 0.13);
+      fur.drawImage(atlas, sx, sy, sw, sh, -w / 2, -h, w, h);
+      fur.restore();
+    }
+    function walk(t, duration, a, b) {
+      const p = t / duration;
+      const x = a + (b - a) * p;
+      const step = Math.floor(Math.abs(x - a) / 10) % 4;
+      const feet = 181 + Math.min(1, (338 - x) / 120) * 4;
+      cat(step, x, feet + (step % 2) * 0.7, 78, b > a);
+    }
+    function morning(t) {
+      t %= 19;
+      if (t < 1.4) cat(4, 341, 180, 78);
+      else if (t < 4.4) walk(t - 1.4, 3, 341, 219);
+      else if (t < 4.8) cat(4, 219, 185, 78);
+      else if (t < 8.4) {
+        const blink = (t > 5.5 && t < 5.7) || (t > 7.8 && t < 8.05);
+        cat(blink ? 6 : 5, 220, 185, 52, false, 0.55 * Math.sin(3 * t));
+      } else if (t < 8.85) cat(4, 219, 185, 78, true);
+      else if (t < 14.35) walk(t - 8.85, 5.5, 219, 471);
+      else if (t > 16.25) walk(t - 16.25, 2.75, 471, 341);
+    }
+    function evening(t) {
+      if (t < 1.3) {
+        // Paws catch the near edge, then the hind legs push up onto the quilt.
+        cat(8, 360, mix(291, 228, Math.min(t / 0.82, 1)), 44);
+      } else if (t < 1.97) {
+        const u = (t - 1.3) / 0.67;
+        cat(9, mix(371, 358, u), mix(218, 181, u), 68);
+      } else if (t < 2.63) walk(t - 1.97, 0.66, 357, 337);
+      else if (t < 3.1) cat(4, 337, 181, 77);
+      else if (t < 3.84) cat(7, 337, 181, 81);
+      else {
+        const twitch = t % 7.2 < 0.25;
+        cat(twitch ? 11 : 10, 337, 181, 75, false, Math.sin(t * 2.35) * 1.05);
+      }
+    }
+
+    // A 96 by 64 pixel display. Both games are original self-playing loops.
+    const px = (x, y, w, h, color) => {
+      crt.fillStyle = color;
+      crt.fillRect(Math.round(x), Math.round(y), w, h);
+    };
+    const aqua = "#6ffff4",
+      lemon = "#ffdb66",
+      coral = "#ff7298",
+      violet = "#ab89ff";
+    function stars(t) {
+      for (let i = 0; i < 18; i++) {
+        const x = 99 - ((i * 51 + t * (1 + (i % 4))) % 100);
+        px(x, (i * 17 + 2) % 53, i % 3 === 0 ? 2 : 1, 1, i % 3 === 0 ? "#72bdda" : "#456fab");
+      }
+    }
+    function orbitPatrol(t) {
+      stars(t * 2);
+      const player = 30 + Math.sin(t * 2.7) * 15;
+      for (let i = 0; i < 4; i++) {
+        const x = 95 - ((t * 28 + i * 28) % 112);
+        const y = 30 + Math.sin((t - (x - 21) / 80) * 2.7) * 15;
+        if (x < 22) continue;
+        px(x, y - 3, 9, 7, violet);
+        px(x + 2, y - 5, 5, 11, violet);
+        px(x + 1, y - 1, 5, 2, "#341351");
+        px(x - 1, y + 4, 2, 3, coral);
+        px(x + 8, y + 4, 2, 3, coral);
+      }
+      for (let d = 0; d < 3; d++) {
+        const x = (t * 80 + 30 * d) % 90;
+        px(23 + x, 30 + Math.sin((t - x / 80) * 2.7) * 15, 6, 2, lemon);
+      }
+      px(4, player - 1, 8, 3, coral);
+      px(10, player - 6, 5, 13, aqua);
+      px(13, player - 3, 6, 7, "#fff");
+      px(18, player - 1, 5, 3, aqua);
+      px(11, player - 1, 5, 3, "#4f4ecc");
+    }
+    function jumpQuest(t) {
+      stars(t);
+      for (let i = 0; i < 6; i++) {
+        const x = 113 - ((24 * i + t * 8) % 144);
+        const peak = 15 - (i % 3) * 4;
+        px(x - 9, 48 - peak, 20, peak, "#384797");
+        px(x - 4, 43 - peak, 10, 6, "#585ab1");
+      }
+      px(0, 48, 96, 16, "#304674");
+      px(0, 48, 96, 3, aqua);
+      for (let i = 0; i < 12; i++) px((10 * i + t * 36) % 120, 55, 3, 3, "#5b7bce");
+      const phase = t % 2;
+      // Clear the obstacle and pick up the coin at the top of the jump.
+      const y = 48 - 22 * Math.max(0, 1 - Math.pow((phase - 1) / 0.66, 2));
+      for (let i = -1; i <= 1; i++) {
+        const x = 61 - 36 * phase + i * 72;
+        px(x, 38, 9, 10, coral);
+        px(x - 1, 37, 11, 3, "#ffc0ee");
+        if (x > 25) {
+          px(x, 12, 6, 8, lemon);
+          px(x + 2, 13, 2, 5, "#fff8ca");
+        }
+      }
+      px(20, y - 15, 12, 8, "#fff");
+      px(24, y - 13, 9, 4, "#432158");
+      px(27, y - 13, 4, 2, aqua);
+      px(19, y - 7, 11, 5, violet);
+      px(18, y - 12, 3, 9, lemon);
+      px(20, y - 3, 4, 3, "#fff");
+      px(27, y - 3, 4, 3, "#fff");
+    }
+    function sleepy(t) {
+      // The computer blinks twice before the lids settle.
+      const shut = t > 1.45 || (t > 0.35 && t < 0.61) || (t > 0.95 && t < 1.16);
+      crt.shadowColor = "#47f7ff";
+      crt.shadowBlur = 5;
+      for (const x of [25, 53]) {
+        if (shut) {
+          px(x, 29, 3, 4, aqua);
+          px(x + 3, 32, 11, 3, aqua);
+          px(x + 14, 29, 3, 4, aqua);
+        } else px(x + 6, 21, 6, 14, aqua);
+      }
+      px(43, 41, 9, 2, aqua);
+      px(41, 39, 3, 2, aqua);
+      px(51, 39, 3, 2, aqua);
+      if (shut) {
+        for (let j = 0; j < 2; j++) {
+          const p = (t * 0.32 + j * 0.5) % 1;
+          const x = 65 + 12 * p,
+            y = 20 - 18 * p;
+          crt.globalAlpha = Math.sin(p * Math.PI);
+          px(x, y, 8, 2, aqua);
+          px(x + 4, y + 2, 2, 2, aqua);
+          px(x + 2, y + 4, 2, 2, aqua);
+          px(x, y + 6, 8, 2, aqua);
+        }
+      }
+      crt.globalAlpha = 1;
+      crt.shadowBlur = 0;
+    }
+    function paint() {
+      const t = moving() ? elapsed : night ? 5.1 : 1;
+      if (atlas.complete) {
+        fur.clearRect(0, 0, fur.canvas.width, fur.canvas.height);
+        if (night) evening(t);
+        else morning(t);
+      }
+      const asleep = night && t >= 3.84;
+      room.classList.toggle("asleep", asleep);
+      const scene = night ? "sleep" : t % 16 < 8 ? "jump" : "orbit";
+      crt.canvas.dataset.scene = scene;
+      px(0, 0, 96, 64, night ? "#053147" : "#101e4a");
+      if (night) sleepy(t);
+      else if (scene === "jump") jumpQuest(t);
+      else orbitPatrol(t % 8);
+      for (let y = 1; y < 64; y += 3) px(0, y, 96, 1, "#0005212b");
+      return asleep ? 160 : 67;
+    }
+    function tick() {
+      const now = performance.now();
+      if (previous !== null) elapsed += (now - previous) / 1000;
+      previous = now;
+      timer = window.setTimeout(tick, paint());
+    }
+    function sync() {
+      const dark = root.dataset.theme === "dark";
+      if (dark !== night) {
+        night = dark;
+        elapsed = 0;
+        previous = null;
+      }
+      const visible = visibleElements.has(room) && !document.hidden;
+      if (visible && !atlas.src) atlas.src = "assets/art/ginger-tabby.webp";
+      if (!visible || !moving()) {
+        clearTimeout(timer);
+        timer = 0;
+        previous = null;
+        if (visible) paint();
+      } else if (!timer || previous === null) {
+        clearTimeout(timer);
+        tick();
+      }
+    }
+    atlas.addEventListener("load", () => {
+      if (visibleElements.has(room)) paint();
+    });
+    ["viewport", "palette", "motion"].forEach((type) => events.addEventListener(type, sync));
+    sync();
+  }
+
   setPreferences();
   setupPortrait();
+  setupHearts();
   setupSkills();
   find("#year").textContent = String(new Date().getFullYear());
   setupNavigation();
@@ -989,6 +1648,8 @@
   setupCharacters();
   setupLens();
   observeSections();
+  setupDesk();
+  setupTravelers();
   setupSky();
   setupDemos();
 })();
