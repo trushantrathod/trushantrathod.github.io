@@ -21,6 +21,140 @@
     }
   }
 
+  // All effects are short, local samples. Unlock playback only in response
+  // to a user gesture, including the first keyboard activation on mobile.
+  function setupSounds() {
+    const toggle = find(".sound-switch");
+    const bank = window.arcadeSamples;
+    if (!bank) {
+      toggle.hidden = true;
+      return () => {};
+    }
+    const AudioEngine = window.AudioContext || window.webkitAudioContext;
+    const playing = new Set();
+    const buffers = new Map();
+    let enabled = true;
+    let context;
+    let master;
+    let generation = 0;
+    try {
+      enabled = localStorage.getItem("orbit-sound") !== "off";
+    } catch {
+      // Storage can be restricted in an extracted ZIP or a private tab.
+    }
+
+    function paintToggle() {
+      toggle.setAttribute("aria-pressed", String(enabled));
+      toggle.title = enabled ? "Mute game sounds" : "Enable game sounds";
+    }
+
+    function unlock() {
+      if (!enabled || !AudioEngine || document.hidden) return;
+      try {
+        if (!context) {
+          context = new AudioEngine({ latencyHint: "interactive" });
+          master = context.createGain();
+          master.gain.value = 0.65;
+          master.connect(context.destination);
+        }
+        if (context.state !== "running") context.resume().catch(() => {});
+      } catch {
+        // On devices without Web Audio the native media player is sufficient.
+        context = null;
+      }
+    }
+
+    function bufferFor(name) {
+      if (!buffers.has(name)) {
+        const bytes = Uint8Array.from(atob(bank[name]), (letter) => letter.charCodeAt(0));
+        buffers.set(name, context.decodeAudioData(bytes.buffer));
+      }
+      return buffers.get(name);
+    }
+
+    function silence() {
+      // Also cancel any pending decodes and scheduled secondary impacts.
+      generation++;
+      for (const sound of playing) sound.stop();
+      playing.clear();
+    }
+
+    function nativeCue(name, level, rate) {
+      const player = new Audio("data:audio/mpeg;base64," + bank[name]);
+      player.volume = level * 0.65;
+      player.playbackRate = rate;
+      const handle = { stop: () => player.pause() };
+      const remove = () => playing.delete(handle);
+      player.onended = player.onerror = remove;
+      playing.add(handle);
+      player.play()?.catch(remove);
+    }
+
+    function cue(name, level = 1, rate = 1, delay = 0) {
+      if (!enabled || document.hidden || !bank[name]) return;
+      const token = generation;
+      const allowed = () => enabled && !document.hidden && token === generation;
+      if (!context || context.state !== "running") unlock();
+      if (!context) {
+        if (!delay) nativeCue(name, level, rate);
+        else
+          setTimeout(() => {
+            if (allowed()) nativeCue(name, level, rate);
+          }, delay * 1000);
+        return;
+      }
+      const when = context.currentTime + delay;
+      bufferFor(name)
+        .then((buffer) => {
+          if (!allowed() || context.currentTime - when > 0.45) return;
+          const source = context.createBufferSource();
+          const gain = context.createGain();
+          source.buffer = buffer;
+          source.playbackRate.value = rate;
+          gain.gain.value = level;
+          source.connect(gain);
+          gain.connect(master);
+          source.onended = () => {
+            playing.delete(source);
+            source.disconnect();
+            gain.disconnect();
+          };
+          playing.add(source);
+          source.start(Math.max(when, context.currentTime));
+        })
+        .catch(() => {
+          if (allowed()) nativeCue(name, level, rate);
+        });
+    }
+
+    toggle.addEventListener("click", () => {
+      enabled = !enabled;
+      persist("orbit-sound", enabled ? "on" : "off");
+      paintToggle();
+      if (!enabled) silence();
+      else cue("toggle", 0.55, 1.22);
+    });
+
+    // Prepare on press for low latency, but always play on click so a
+    // cancelled touch or scroll never triggers a sound.
+    document.addEventListener(
+      "pointerdown",
+      (event) => {
+        if (event.target.closest(".pixel-target, .traveler, .mode-switch, .cat-pet, .heart-trigger"))
+          unlock();
+      },
+      { passive: true },
+    );
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden) silence();
+    });
+    window.addEventListener("pagehide", silence);
+    paintToggle();
+    return cue;
+  }
+
+  const cue = setupSounds();
+
   function setMotion(enabled) {
     root.dataset.motion = enabled ? "on" : "off";
     events.dispatchEvent(new Event("motion"));
@@ -104,6 +238,7 @@
     const next = current === "dark" ? "light" : "dark";
     themeWave?.cancel();
     persist("orbit-theme", next);
+    cue(next === "light" ? "toggle" : "night");
     const button = find(".mode-switch");
     paintModeButton(next);
     if (!moving() || root.dataset.theme === next) {
@@ -886,6 +1021,8 @@
       const { width, height } = button.getBoundingClientRect();
       if (!width || !height) return;
       const isTrack = Boolean(button.closest(".track"));
+      cue("laser");
+      cue("burst", 0.9, isTrack ? 1.15 : 1, moving() ? 0.18 : 0.1);
       const side = button.matches(".crab") ? -1 : 1;
       let animation, grains, frame, reset;
       // Pause the moving platform itself. Other sprites and project demos keep running.
@@ -1175,6 +1312,8 @@
       const start = centerOf(gun);
       start.x -= gun.clientWidth * 0.36;
       const target = { x: -Math.min(265, card.clientWidth * 0.72), y: card.clientHeight * 1.08 };
+      cue("laser", 0.85, 0.74);
+      cue("blast", 0.4, 1.45, 0.225);
       shoot(start, target, true);
       burst(card, start.x, start.y, 34, sparks, "muzzle");
       reply = setTimeout(() => {
@@ -1291,6 +1430,7 @@
       setTimeout(reform, 3000);
     }
     function fall() {
+      cue("blast", 0.77, 0.93, moving() ? 0.27 : 0.1);
       clearTimeout(reply);
       clearTimeout(caption);
       talk.hidden = true;
@@ -1330,6 +1470,8 @@
         ? { x: event.clientX - bounds.left, y: event.clientY - bounds.top }
         : { x: bounds.width * 0.48, y: bounds.height * 0.65 };
       const heart = hearts[--remaining];
+      cue("laser", 1, 1.08);
+      cue("burst", 0.64, 1 + remaining * 0.1, 0.14);
       const animate = moving() && !!card.animate;
       if (animate) {
         shoot({ x: -bounds.width * 0.4, y: bounds.height * 1.12 }, point);
@@ -1383,6 +1525,11 @@
         if (traveler.hasAttribute("aria-disabled")) return;
         traveler.setAttribute("aria-disabled", "true");
         traveler.classList.add("popped");
+        if (rocket) cue("blast");
+        else {
+          cue("laser", 0.84, 1.19);
+          cue("burst", 0.88, 1.08, 0.08);
+        }
         const size = traveler.clientWidth;
         if (moving() && ship.animate) {
           const color = rocket ? sparks : frost;
@@ -1413,6 +1560,51 @@
     const fur = find(".desk-cat", room).getContext("2d");
     const crt = find(".monitor", room).getContext("2d");
     if (!fur || !crt) return;
+    const pet = find(".cat-pet", room);
+    const heart = find("svg", pet);
+    let tracking = false,
+      held = false;
+    function placeCat(x, y, width, height) {
+      if (x + width / 2 < 0 || x - width / 2 >= 416 || y - height >= 208) return;
+      tracking = true;
+      const style = pet.style;
+      style.left = (x / 416) * 100 + "%";
+      style.top = ((y - height / 2) / 208) * 100 + "%";
+      style.width = (width / 416) * 100 + "%";
+      style.height = (height / 208) * 100 + "%";
+    }
+    function releasePet() {
+      held = false;
+    }
+    pet.addEventListener("pointerdown", (event) => {
+      if (event.button !== 0) return;
+      held = true;
+      if (event.isTrusted) pet.setPointerCapture?.(event.pointerId);
+    });
+    for (const type of ["pointerup", "pointercancel", "lostpointercapture", "blur"])
+      pet.addEventListener(type, releasePet);
+    pet.addEventListener("click", () => {
+      if (pet.hidden || pet.hasAttribute("aria-disabled")) return;
+      pet.setAttribute("aria-disabled", "true");
+      cue("meow", night ? 0.82 : 1, night ? 0.94 : 1);
+      heart.removeAttribute("hidden");
+      if (moving() && heart.animate) {
+        heart.animate(
+          [
+            { opacity: 0, transform: "translateY(12px) scale(.5)" },
+            { opacity: 1, transform: "translateY(0) scale(1.2)", offset: 0.22 },
+            { opacity: 1, transform: "translateY(-7px) scale(1)", offset: 0.63 },
+            { opacity: 0, transform: "translateY(-18px) scale(.88)" },
+          ],
+          830,
+        );
+      }
+      setTimeout(() => {
+        pet.removeAttribute("aria-disabled");
+        heart.setAttribute("hidden", "");
+      }, 850);
+    });
+
     const atlas = new Image();
     atlas.decoding = "async";
     let night = root.dataset.theme === "dark";
@@ -1441,6 +1633,7 @@
       if (!atlas.naturalWidth) return;
       const [sx, sy, sw, sh] = poses[pose];
       const h = (w * sh) / sw + breath;
+      placeCat(x, y, w, h);
       fur.save();
       fur.scale(3, 3);
       fur.translate(x, y);
@@ -1590,11 +1783,13 @@
     }
     function paint() {
       const t = moving() ? elapsed : night ? 5.1 : 1;
+      tracking = false;
       if (atlas.complete) {
         fur.clearRect(0, 0, fur.canvas.width, fur.canvas.height);
         if (night) evening(t);
         else morning(t);
       }
+      pet.hidden = !tracking;
       const asleep = night && t >= 3.84;
       room.classList.toggle("asleep", asleep);
       const scene = night ? "sleep" : t % 16 < 8 ? "jump" : "orbit";
@@ -1608,13 +1803,14 @@
     }
     function tick() {
       const now = performance.now();
-      if (previous !== null) elapsed += (now - previous) / 1000;
+      if (previous !== null && !held && !pet.matches(":focus-visible")) elapsed += (now - previous) / 1000;
       previous = now;
       timer = window.setTimeout(tick, paint());
     }
     function sync() {
       const dark = root.dataset.theme === "dark";
       if (dark !== night) {
+        releasePet();
         night = dark;
         elapsed = 0;
         previous = null;
@@ -1622,6 +1818,7 @@
       const visible = visibleElements.has(room) && !document.hidden;
       if (visible && !atlas.src) atlas.src = "assets/art/ginger-tabby.webp";
       if (!visible || !moving()) {
+        releasePet();
         clearTimeout(timer);
         timer = 0;
         previous = null;

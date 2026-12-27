@@ -36,6 +36,7 @@
       })();
     </script>
     <link rel="stylesheet" href="styles.css" />
+    <script src="assets/effects.js" defer></script>
     <script src="script.js" defer></script>
   </head>
   <body>
@@ -610,6 +611,25 @@
             <svg class="ico" aria-hidden="true"><use href="#i-sun" /></svg>
           </button>
         </nav>
+        <button
+          class="sound-switch"
+          type="button"
+          aria-label="Game sounds"
+          aria-pressed="true"
+          title="Mute game sounds"
+        >
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" shape-rendering="crispEdges">
+            <path d="M2 9h4V7h2V5h2V3h3v18h-3v-2H8v-2H6v-2H2z" />
+            <path
+              class="sound-on"
+              d="M15 8h2v2h1v4h-1v2h-2v-3h1v-2h-1zM18 5h2v2h2v3h1v4h-1v3h-2v2h-2v-3h2V8h-2z"
+            />
+            <path
+              class="sound-off"
+              d="M15 8h2v2h2v2h-2v-2h-2zM21 8h2v2h-2v2h-2v-2h2zM17 12h2v2h-2v2h-2v-2h2zM19 12h2v2h2v2h-2v-2h-2z"
+            />
+          </svg>
+        </button>
         <a
           href="https://drive.google.com/file/d/17JISqpn5hxTqiwVGYstGDVL6738Q8JfA/view?usp=sharing"
           class="button resume"
@@ -2023,7 +2043,7 @@
               >
             </div>
           </div>
-          <div class="room" aria-hidden="true">
+          <div class="room">
             <div class="room-scene">
               <img
                 class="studio-night"
@@ -2041,8 +2061,13 @@
                 height="622"
                 loading="lazy"
               />
-              <canvas class="monitor" width="96" height="64"></canvas>
-              <canvas class="desk-cat" width="1248" height="624"></canvas>
+              <canvas aria-hidden="true" class="monitor" width="96" height="64"></canvas>
+              <canvas class="desk-cat" width="1248" height="624" aria-hidden="true"></canvas>
+              <button class="cat-pet" type="button" aria-label="Pet the cat" title="Pet the cat" hidden>
+                <svg viewBox="0 0 13 12" shape-rendering="crispEdges" aria-hidden="true" hidden>
+                  <use href="#i-heart" />
+                </svg>
+              </button>
               <div class="dream" aria-hidden="true"><i>Z</i><i>z</i><i>z</i><i>z</i></div>
               <div class="steam" aria-hidden="true"><i></i><i></i></div>
             </div>

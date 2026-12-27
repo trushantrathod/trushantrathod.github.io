@@ -4429,7 +4429,7 @@ body:has(> .theme-wave) .topbar a {
     grid-template-rows: 56px 40px;
   }
   .track {
-    margin-top: 5px;
+    margin-top: 4px;
   }
   .track .speech {
     font-size: 0.805rem;
@@ -4438,6 +4438,9 @@ body:has(> .theme-wave) .topbar a {
 @media (max-width: 610px) {
   .bar-content.wrap {
     grid-template-rows: 52px 40px;
+  }
+  .track {
+    margin-top: 0;
   }
 }
 @container (max-width:150px) {
@@ -5404,6 +5407,144 @@ body:has(> .theme-wave) .topbar a {
     background:
       linear-gradient(to top, var(--surface), transparent 16%),
       linear-gradient(45deg, var(--surface) 9%, transparent 35%);
+  }
+}
+
+/* The speaker sits beside the theme switch on desktop and beside the
+   runner on smaller displays, leaving all navigation links in place. */
+.sound-switch {
+  width: 41px;
+  height: 41px;
+  display: grid;
+  flex: none;
+  place-items: center;
+  padding: 0;
+  border: 1px solid var(--glass-border);
+  border-radius: 50%;
+  color: var(--prompt);
+  background: rgba(var(--accent-rgb), 0.09);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background 0.2s,
+    transform 0.2s var(--ease),
+    border-color 0.2s;
+}
+.sound-switch svg {
+  width: 21px;
+  height: 21px;
+}
+.sound-switch[aria-pressed="true"] .sound-off,
+.sound-switch[aria-pressed="false"] .sound-on {
+  display: none;
+}
+.sound-switch[aria-pressed="false"] {
+  color: var(--sub);
+  background: var(--faint);
+}
+.sound-switch:hover {
+  transform: translateY(-2px);
+  border-color: currentColor;
+}
+.sound-switch:active {
+  transform: scale(0.94);
+}
+@media (min-width: 1200px) {
+  .sound-switch {
+    margin-left: calc(9px - clamp(17px, 1.9vw, 32px));
+  }
+}
+@media (min-width: 1200px) and (max-width: 1320px) {
+  .sound-switch {
+    margin-left: -8px;
+  }
+}
+@media (max-width: 1199px) {
+  .sound-switch {
+    grid-row: 1;
+    grid-column: 3;
+    width: 36px;
+    height: 36px;
+  }
+  .bar-content.wrap {
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    column-gap: 2.6%;
+  }
+  .topbar .resume {
+    grid-row: 1;
+    grid-column: 4;
+  }
+}
+@media (max-width: 610px) {
+  .sound-switch {
+    width: 33px;
+    height: 33px;
+  }
+  .sound-switch svg {
+    width: 19px;
+    height: 19px;
+  }
+}
+@media (max-width: 490px) {
+  .bar-content.wrap {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    column-gap: 3%;
+  }
+}
+@media (max-width: 350px) {
+  .bar-content.wrap {
+    column-gap: 2.4%;
+  }
+  .topbar .wordmark {
+    font-size: 1.46rem;
+  }
+}
+
+/* The hit box uses the same coordinates as the tabby's current pose. */
+.contact .room::after {
+  pointer-events: none;
+}
+.cat-pet {
+  position: absolute;
+  z-index: 1;
+  min-width: 44px;
+  min-height: 44px;
+  transform: translate(-50%, -50%);
+  border: 0;
+  padding: 0;
+  background: transparent;
+  border-radius: 35%;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.cat-pet svg {
+  position: absolute;
+  bottom: 90%;
+  left: 44%;
+  width: clamp(17px, 3.6cqw, 29px);
+  height: auto;
+  pointer-events: none;
+  filter: drop-shadow(0 1px 2px #3e0a48a0);
+}
+.cat-pet:focus-visible {
+  outline: 2px dashed #fff;
+  outline-offset: 1px;
+  box-shadow: 0 0 0 4px #25154499;
+}
+@media (max-width: 740px) {
+  /* The padded text block is positioned over the room for the fade. */
+  .contact-copy {
+    pointer-events: none;
+  }
+  .contact-copy > * {
+    pointer-events: auto;
+  }
+}
+@media print {
+  .cat-pet,
+  .sound-switch {
+    display: none !important;
   }
 }
 
